@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defesa Civil · Alegre</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="https://unpkg.com/leaflet-header@1.0.0/leaflet-header.js"></script>
+
+
+<!-- ========================================================= -->
+<!-- BLOCO 1: ESTILOS (CSS) - CORES, LAYOUT E COMPONENTES      -->
+<!-- ========================================================= -->
+<style>
+/* ========================================================= */
+/* 1.1 VARIÁVEIS DE CORES (Mude aqui para trocar a paleta)   */
+/* ========================================================= */
+:root{
+  --azul:#0A3D62;
+  --azul-claro:#3C91E6;
+  --laranja:#fa953d;
+  --laranja-hover:#E67300;
+  --branco:#FFF;
+  --cinza:#F4F6F8;
+  --borda:#D1D5DB;
+  --texto:#333;
+  --texto-claro:#666;
+  --vermelho:#E74C3C;
+  --verde:#2ECC71;
+}
+
+/* ========================================================= */
+/* 1.2 RESET E ESTILOS GERAIS DO CORPO                       */
+/* ========================================================= */
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}  
+body{background:var(--cinza);color:var(--texto);height:100vh;overflow:hidden;}
+
+/* ========================================================= */
+/* 1.3 TELA DE LOGIN (F1)                                    */
+/* ========================================================= */
+#login{display:flex;width:100%;height:100vh;background:var(--branco);position:absolute;z-index:1000;}
+.login-img{flex:1;background:linear-gradient(rgba(10,61,98,.7),rgba(10,61,98,.8)),url('img_defesa_civil.png') center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;text-align:center;padding:20px;}
+.login-form{ flex:1;display:flex;align-items:center;justify-content:center;padding:40px;background-color: var(--cinza);
+  /* Padrão de pontinhos cinza-claro */
+  /* background-image: radial-gradient(rgba(10, 66, 112, 0.2) 1.5px, transparent 3px);;background-size: 24px 24px;} */
+}
+.box{width:100%;max-width:400px;}
+.box h1{color:var(--azul);margin-bottom:10px;font-size:28px;}
+.box p{color:var(--texto-claro);margin-bottom:30px;font-size:14px;}
+.input-group{margin-bottom:20px;}
+.input-group label{display:block;margin-bottom:5px;font-weight:600;color:var(--azul);font-size:14px;}
+.input-group input{width:100%;padding:12px;border:1px solid var(--borda);border-radius:6px;font-size:16px;}
+.btn-entrar{width:100%;padding:14px;background:var(--laranja); color:#fff;border:none;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer;}
+.btn-entrar:hover{background:var(--laranja-hover);}
+.login-footer{margin-top:20px;font-size:12px;color:var(--texto-claro);text-align:center;}
+
+/* ========================================================= */
+/* 1.4 ESTRUTURA DO SISTEMA (SIDEBAR E TOPBAR)               */
+/* ========================================================= */
+#app{display:none;width:100%;height:100vh;}
+.sidebar{width:260px;background: rgba(48, 121, 170, 0.85);color:#fff;display:flex;flex-direction:column;height:100%;float:left;}
+.sidebar-header{padding:20px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);}
+.sidebar-header h2{font-size:20px;color:var(--laranja);}
+.sidebar-header span{font-size:12px;color:rgba(255,255,255,.7);}
+.nav-menu{list-style:none;flex:1;overflow-y:auto;padding:10px 0;}
+.nav-menu li{padding:12px 20px;cursor:pointer;border-left:4px solid transparent;font-size:15px;}
+.nav-menu li:hover{background:rgba(255,255,255,.1);}
+.nav-menu li.active{background:rgba(255,255,255,.15);border-left-color:var(--laranja);font-weight:bold;}
+.main{margin-left:260px;display:flex;flex-direction:column;height:100%;}
+.topbar{background:var(--branco);padding:15px 30px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 4px rgba(0,0,0,.05);z-index:10;}
+.topbar h1{font-size:24px;color:var(--azul);}
+.user-info{display:flex;align-items:center;gap:15px;font-size:14px;color:var(--texto-claro);}
+.btn-sair{background:none;border:1px solid var(--vermelho);color:var(--vermelho);padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:bold;}
+.btn-sair:hover {
+    background: var(--vermelho);
+    color: var(--branco);
+    transition: 0.3s;
+}
+.content{padding:30px;flex:1;overflow-y:auto;}
+
+/* ========================================================= */
+/* 1.5 CONTROLE DE PÁGINAS (TELAS)                           */
+/* ========================================================= */
+.page{display:none;animation:fade .3s;}
+.page.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ========================================================= */
+/* 1.6 COMPONENTES DO PAINEL (CARDS E TABELAS)               */
+/* ========================================================= */
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-bottom:30px;}
+.card-stat{background:var(--branco);padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);border-left:5px solid var(--laranja);}
+.card-stat h3{font-size:14px;color:var(--texto-claro);margin-bottom:10px;text-align:center;}
+.card-stat .val{font-size:32px;font-weight:bold;color:var(--azul);text-align:center;}
+.table-container{background:var(--branco);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);overflow-x:auto;margin-bottom:20px;}
+table{width:100%;border-collapse:collapse;}
+th,td{padding:12px 20px;text-align:left;border-bottom:1px solid var(--borda);}
+th{background:#f8f9fa;font-weight:700;color:var(--azul);font-size:13px;text-transform:uppercase;}
+td{font-size:14px;}
+
+/* ========================================================= */
+/* 1.7 BADGES (ETIQUETAS DE STATUS)                          */
+/* ========================================================= */
+.badge{padding:4px 8px;border-radius:12px;font-size:12px;font-weight:bold;}
+.b-alta{background:#FADBD8;color:var(--vermelho);}
+.b-media{background:#FDEBD0;color:var(--laranja-hover);}
+.b-ativa{background:#D5F5E3;color:var(--verde);}
+
+/* ========================================================= */
+/* 1.8 FORMULÁRIOS DE CADASTRO                               */
+/* ========================================================= */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.form-group{margin-bottom:15px;}
+.form-group.full{grid-column:span 2;}
+.form-group label{display:block;margin-bottom:5px;font-weight:600;color:var(--azul);font-size:14px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px;border:1px solid var(--borda);border-radius:6px;font-size:15px;}
+.form-group textarea{resize:vertical;min-height:80px;}
+.btn{background:var(--laranja);color:#fff;border:none;padding:12px 24px;border-radius:6px;font-weight:bold;cursor:pointer;}
+.btn:hover{background:var(--laranja-hover);}
+.btn-out{background:transparent;color:var(--azul);border:1px solid var(--azul);padding:12px 24px;border-radius:6px;font-weight:bold;cursor:pointer;}
+.btn-out:hover {
+    background: rgba(48, 121, 170, 0.85);
+    border: 1px solid var(--branco);
+    color: var(--branco);
+    transition: 0.3s;
+}
+.inline-form{display:none;background:var(--branco);padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);margin-bottom:20px;border-left:4px solid var(--laranja);}
+
+/* ========================================================= */
+/* 1.9 MAPA SIMULADO (TELA DE ÁREAS DE RISCO)                */
+/* ========================================================= */
+.map-sim{width:100%;height:400px;background:#e0e0e0;background-image:linear-gradient(#ccc 1px,transparent 1px),linear-gradient(90deg,#ccc 1px,transparent 1px);background-size:20px 20px;border-radius:8px;position:relative;display:flex;align-items:center;justify-content:center;color:var(--texto-claro);border:1px solid var(--borda);margin-bottom:20px;}
+.map-marker{position:absolute;width:30px;height:30px;background:var(--laranja);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:10px;box-shadow:0 2px 5px rgba(0,0,0,.3);}
+
+/* ========================================================= */
+/* 1.10 REGRAS DE PERFIL (MOSTRAR/OCULTAR MENU)              */
+/* ========================================================= */
+.gestor-only{display:none;}
+body.logado .gestor-only{display:block;}
+body.logado li.gestor-only{display:list-item;}
+</style>
+</head>
+<body>
+
+<!-- ========================================================= -->
+<!-- BLOCO 2: TELA DE LOGIN (F1)                               -->
+<!-- ========================================================= -->
+<div id="login">
+  <div class="login-img">
+    <div style="background: rgba(2, 72, 122, 0.85); padding:40px; border-radius:8px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.4);">
+      <div style="font-size:12px; text-transform:uppercase; letter-spacing:3px; color:var(--laranja); font-weight:600; margin-bottom:10px;">CADASTRAMENTO E ACOMPANHAMENTO DE ÁREAS DE RISCO</div>
+      <strong style="font-size:32px; letter-spacing:1px; display:block; line-height:1.2; color:#fff;">Apoio à Defesa Civil</strong>
+      <span style="font-size:14px; opacity:0.9; display:block; margin-top:10px; text-transform:uppercase; letter-spacing:2px;">Alegre · ES</span>
+    </div>
+  </div>
+  
+  <!-- 2.2 Lado direito: Formulário -->
+  <div class="login-form">
+    <div class="box">
+      <h1>Acesso ao Sistema</h1>
+      <p>Cadastro realizado exclusivamente pelo gestor.
+      </p>
+      
+      <!-- Campos de entrada -->
+      <div class="input-group">
+        <label>E-mail</label>
+        <input type="email" id="email" placeholder="usuario@defesacivil.gov.br">
+      </div>
+      <div class="input-group">
+        <label>Senha</label>
+        <input type="password" id="senha" placeholder="••••••••">
+      </div>
+      
+      <!-- Botão que chama a função entrar() no JavaScript -->
+      <button class="btn-entrar" onclick="entrar()">Entrar</button>
+      <div class="login-footer">Por segurança, sua sessão será encerrada após 30 minutos de inatividade.
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- BLOCO 3: SISTEMA PRINCIPAL (APP)                          -->
+<!-- ========================================================= -->
+<div id="app">
+  
+  <!-- ======================================================= -->
+  <!-- 3.1 MENU LATERAL (SIDEBAR)                              -->
+  <!-- ======================================================= -->
+  <aside class="sidebar">
+ <div class="sidebar-header" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 15px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    
+    <!-- Logo em tamanho equilibrado -->
+    <img src="logodefciv.png" alt="Logo Defesa Civil" style="width: 85%; max-width: 180px; height: auto; margin-bottom: 12px;">
+    
+    <h2 style="font-size: 18px; color: #fff; margin: 0; font-weight: 700; letter-spacing: 0.5px;">Defesa Civil</h2>
+    <span style="font-size: 11px; color: var(--laranja); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; font-weight: 600;">Alegre · ES</span>
+</div>
+    <ul class="nav-menu">
+      <!-- Cada item chama mudarTela('id', this) -->
+      <li class="active" onclick="mudarTela('painel',this)">Painel</li>
+      <li onclick="mudarTela('areas',this)">Áreas de risco</li>
+      <li onclick="mudarTela('imoveis',this)">Imóveis</li>
+      <li onclick="mudarTela('familias',this)">Famílias</li>
+      <li onclick="mudarTela('vistorias',this)">Vistorias</li>
+      <li onclick="mudarTela('ocorrencias',this)">Ocorrências</li>
+      <li onclick="mudarTela('abrigos',this)">Abrigos</li>
+      <li onclick="mudarTela('bairros',this)">Bairros</li>
+      <li class="gestor-only" onclick="mudarTela('usuarios',this)">Usuários</li>
+    </ul>
+  </aside>
+
+  <!-- ======================================================= -->
+  <!-- 3.2 CONTEÚDO PRINCIPAL (TOPBAR + TELAS)                 -->
+  <!-- ======================================================= -->
+  <main class="main">
+    <header class="topbar">
+      <h1 id="titulo">Painel</h1>
+      <div class="user-info">
+        <span>Olá, <strong>Gestor</strong></span>
+        <button class="btn-sair" onclick="sair()">Sair</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- =================================================== -->
+      <!-- 3.3 TELA: PAINEL (Padrão)                           -->
+      <!-- =================================================== -->
+      <div id="painel" class="page active">
+        <div class="dash-grid">
+          <div class="card-stat"><h3>Ocorrências abertas</h3><div class="val">03</div></div>
+          <div class="card-stat"><h3>Imóveis interditados</h3><div class="val">12</div></div>
+          <div class="card-stat"><h3>Imóveis monitorados</h3><div class="val">08</div></div>
+          <div class="card-stat"><h3>Vagas em abrigos</h3><div class="val">70</div></div>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Data/hora</th><th>Bairro</th><th>Tipo de evento</th><th>Urgência</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Hoje 14:30</td><td>Bairro A</td><td>Deslizamento planar</td><td><span class="badge b-alta">Alta</span></td><td>Aberta</td></tr>
+              <tr><td>Hoje 10:15</td><td>Bairro B</td><td>Inundação</td><td><span class="badge b-media">Média</span></td><td>Em atendimento</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+            <!-- =================================================== -->
+      <!-- 3.4 TELA: ÁREAS DE RISCO (F5) - MAPA EM TELA CHEIA  -->
+      <!-- =================================================== -->
+      <div id="areas" class="page" style="position: relative; height: calc(100vh - 120px); overflow: hidden; border-radius: 8px;">
+        
+        <!-- MAPA DE FUNDO (Ocupa toda a tela) -->
+        <div id="mapa-areas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;"></div>
+
+        <!-- PAINEL FLUTUANTE (Fica por cima do mapa) -->
+        <div style="position: absolute; top: 20px; right: 20px; width: 380px; max-height: calc(100% - 40px); overflow-y: auto; z-index: 10; display: flex; flex-direction: column; gap: 15px;">
+            
+            <!-- Botão de Nova Área -->
+            <button class="btn" style="width: 100%; padding: 15px; font-size: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);" onclick="toggleForm('form-area')">+ Nova Área de Risco</button>
+
+            <!-- Formulário (Fica escondido por padrão, mas flutua sobre o mapa) -->
+            <div id="form-area" class="inline-form" style="margin: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); border-right: 5px solid var(--laranja);">
+                <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Área de Risco</h3>
+                <div class="form-grid" style="grid-template-columns: 1fr;"> <!-- Força 1 coluna para caber no painel -->
+                    <div class="form-group"><label>Código</label><input type="text" placeholder="AR-001"></div>
+                    <div class="form-group"><label>Bairro</label><select><option>Bairro A</option></select></div>
+                    <div class="form-group"><label>Tipos de Risco (Segure Ctrl para marcar vários)</label><select multiple size="5" style="height: auto;"><option>Deslizamento planar</option><option>Queda ou rolamento de blocos</option><option>Rastejo</option><option>Erosão</option><option>Inundação</option><option>Enxurrada</option><option>Corrida de detritos</option></select></div>
+                    <div class="form-group"><label>Grau de Risco</label><select><option>Baixo</option><option>Médio</option><option>Alto</option><option>Muito alto</option></select></div>
+                    <div class="form-group"><label>Data do Mapeamento</label><input type="date"></div>
+                    <div class="form-group"><label>Órgão Responsável</label><input type="text" placeholder="CPRM"></div>
+                    <div class="form-group full"><label>Descrição de Referência</label><textarea></textarea></div>
+                    
+                    <!-- Campos ocultos preparados para o PHP -->
+                    <input type="hidden" name="latitude" id="latitude">
+                    <input type="hidden" name="longitude" id="longitude">
+                </div>
+                <div style="text-align:right; margin-top: 10px;">
+                    <button class="btn-out" onclick="toggleForm('form-area')">Cancelar</button> 
+                    <button class="btn" onclick="toggleForm('form-area')">Salvar</button>
+                </div>
+            </div>
+
+            <!-- Filtros e Listagem Rápida -->
+            <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px); padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <h4 style="color:var(--azul); margin-bottom: 15px;">Filtros de Busca</h4>
+                <div class="form-group" style="margin-bottom: 10px;"><label>Bairro</label><select><option>Todos</option></select></div>
+                <div class="form-group" style="margin-bottom: 10px;"><label>Tipo</label><select><option>Todos</option></select></div>
+                <div class="form-group" style="margin-bottom: 0;"><label>Grau</label><select><option>Todos</option></select></div>
+            </div>
+
+           <!-- Lista de Áreas (Legenda) -->
+<div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px); padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+    <h4 style="color:var(--azul); margin-bottom: 10px;">Áreas Cadastradas</h4>
+    
+    <!-- AQUI ESTÁ A MÁGICA DA ROLAGEM: max-height e overflow-y -->
+    <ul style="list-style:none; font-size:14px; line-height:1.8; margin:0; padding:0; max-height: 200px; overflow-y: auto;">
+        <li><strong>AR-001</strong> - Bairro A · Muito alto</li>
+        <li><strong>AR-002</strong> - Bairro B · Médio</li>
+        <li><strong>AR-003</strong> - Bairro C · Baixo</li>
+        <li><strong>AR-004</strong> - Bairro D · Muito alto</li>
+        <li><strong>AR-005</strong> - Bairro E · Alto</li>
+        <!-- O PHP vai gerar essas linhas em loop -->
+    </ul>
+</div>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.5 TELA: IMÓVEIS (F7)                              -->
+      <!-- =================================================== -->
+      <div id="imoveis" class="page">
+        <div id="form-imovel" class="inline-form">
+          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Imóvel</h3>
+          <div class="form-grid">
+            <div class="form-group full"><label>Endereço</label><input type="text" placeholder="Rua, número"></div>
+            <div class="form-group"><label>Bairro</label><select><option>Bairro A</option></select></div>
+            <div class="form-group"><label>Área de Risco</label><select><option>Nenhuma</option><option>AR-001</option></select></div>
+            <div class="form-group"><label>Tipo de Construção</label><select><option>Alvenaria</option><option>Madeira</option><option>Mista</option><option>Outro</option></select></div>
+            <div class="form-group"><label>Uso</label><select><option>Residencial</option><option>Comercial</option><option>Misto</option></select></div>
+          </div>
+          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-imovel')">Cancelar</button> <button class="btn" onclick="toggleForm('form-imovel')">Salvar</button></div>
+        </div>
+        
+       <!-- Filtros de Imóveis -->
+<div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+    <div style="display:flex;gap:15px;align-items:flex-end;flex-wrap:wrap;">
+        <!-- Busca por texto -->
+        <div class="form-group" style="flex:2;min-width:200px;margin:0;">
+            <label>Buscar por endereço ou bairro</label>
+            <input type="text" id="busca-imovel" placeholder="Digite para filtrar..." oninput="aplicarFiltrosImovel()">
+        </div>
+        <!-- Select de Situação -->
+        <div class="form-group" style="flex:1;min-width:150px;margin:0;">
+            <label for="filtro-situacao-imovel">Situação</label>
+            <select id="filtro-situacao-imovel" onchange="aplicarFiltrosImovel()">
+                <option value="">Todas</option>
+                <option value="normal">Normal</option>
+                <option value="monitorado">Monitorado</option>
+                <option value="interditado">Interditado</option>
+            </select>
+        </div>
+        <button class="btn-out" onclick="limparFiltrosImovel()">Limpar</button>
+        <button class="btn" onclick="toggleForm('form-imovel')" style="margin-left:auto;">+ Novo imóvel</button>
+    </div>
+</div>
+        
+        <!-- Tabela de listagem -->
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Endereço</th><th>Bairro</th><th>Uso</th><th>Situação</th></tr></thead>
+            <tbody><tr><td>Rua X, 10</td><td>Bairro A</td><td>Residencial</td><td><span class="badge b-alta">Interditado</span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+           <!-- =================================================== -->
+      <!-- 3.6 TELA: FAMÍLIAS (F3)                             -->
+      <!-- =================================================== -->
+      <div id="familias" class="page">
+        <div id="form-familia" class="inline-form">
+  <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Família</h3>
+  <div class="form-grid">
+    <div class="form-group full"><label>Imóvel</label><select><option>Rua X, 10</option></select></div>
+    <div class="form-group"><label>Nome do Responsável</label><input type="text"></div>
+    <div class="form-group"><label>CPF do Responsável</label><input type="text" placeholder="000.000.000-00"></div>
+    <div class="form-group"><label>Data de Nascimento</label><input type="date"></div>
+    <div class="form-group"><label>Telefone</label><input type="text" placeholder="(28) 00000-0000"></div>
+    <div class="form-group full"><label>E-mail de Contato</label><input type="email"></div>
+  </div>
+  <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-familia')">Cancelar</button> <button class="btn" onclick="toggleForm('form-familia')">Salvar</button></div>
+</div>
+        
+        <!-- Card de Filtro de Famílias -->
+        <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+            <div style="display:flex;gap:15px;align-items:flex-end;flex-wrap:wrap;">
+                <div class="form-group" style="flex:2;min-width:250px;margin:0;">
+                    <label>Buscar por responsável, CPF ou endereço</label>
+                    <input type="text" id="busca-familia" placeholder="Digite para filtrar..." oninput="aplicarFiltroFamilia()">
+                </div>
+                <button class="btn-out" onclick="limparFiltroFamilia()">Limpar</button>
+                <button class="btn" onclick="toggleForm('form-familia')" style="margin-left:auto;">+ Nova família</button>
+            </div>
+        </div>
+
+        <!-- Tabela de Famílias -->
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Responsável</th><th>CPF</th><th>Telefone</th><th>Imóvel</th><th>Status</th></tr></thead>
+            <tbody id="tabela-familias">
+                <tr data-texto="maria silva 000.000.000-00 (28) 99999-9999 rua x, 10 bairro a">
+                    <td>Maria Silva</td><td>000.000.000-00</td><td>(28) 99999-9999</td><td>Rua X, 10</td><td><span class="badge b-ativa">Ativa</span></td>
+                </tr>
+                <tr data-texto="joão souza 111.111.111-11 (28) 88888-8888 rua y, 22 bairro b">
+                    <td>João Souza</td><td>111.111.111-11</td><td>(28) 88888-8888</td><td>Rua Y, 22</td><td><span class="badge b-ativa">Ativa</span></td>
+                </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.7 TELA: VISTORIAS (F6)                            -->
+      <!-- =================================================== -->
+  <div id="vistorias" class="page">
+    <!-- Formulário escondido -->
+    <div id="form-vistoria" class="inline-form">
+    <h3 style="margin-bottom:15px;color:var(--azul);">Nova Vistoria</h3>
+    <div class="form-grid">
+        <div class="form-group"><label>Imóvel</label><select><option>Rua X, 10</option></select></div>
+        <div class="form-group"><label>Data da Vistoria</label><input type="date"></div>
+        <div class="form-group"><label>Motivo</label><select><option>Rotina</option><option>Solicitação</option><option>Ocorrência</option></select></div>
+        <div class="form-group"><label>Parecer Técnico</label><select><option>Sem risco</option><option>Risco moderado</option><option>Risco iminente</option></select></div>
+        
+        <!-- Sinais de Instabilidade (Múltipla Escolha) -->
+        <div class="form-group full">
+            <label>Sinais de Instabilidade Observados (segure Ctrl)</label>
+            <select multiple size="4">
+                <option>Trincas no solo</option>
+                <option>Degraus de abatimento</option>
+                <option>Trincas em moradias ou muros</option>
+                <option>Árvores ou postes inclinados</option>
+                <option>Cicatriz de deslizamento</option>
+                <option>Feição erosiva</option>
+                <option>Proximidade de córrego</option>
+            </select>
+        </div>
+        <div class="form-group full"><label>Observações (obrigatório se risco iminente)</label><textarea></textarea></div>
+    </div>
+    <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-vistoria')">Cancelar</button> <button class="btn" onclick="toggleForm('form-vistoria')">Salvar</button></div>
+</div>
+
+    <!-- Painel de Filtros e Ordenação -->
+    <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+        <div style="display:flex;gap:15px;align-items:flex-end;flex-wrap:wrap;">
+            
+            <!-- Busca por texto -->
+            <div class="form-group" style="flex:2;min-width:200px;margin:0;">
+                <label>Buscar por imóvel ou técnico</label>
+                <input type="text" id="busca-vistoria" placeholder="Digite para filtrar..." oninput="aplicarFiltrosVistoria()">
+            </div>
+
+            <!-- Select: Ordenar por -->
+            <div class="form-group" style="flex:1;min-width:180px;margin:0;">
+                <label>Ordenar por</label>
+                <select id="ordem-vistoria" onchange="aplicarFiltrosVistoria()">
+                    <option value="data_desc">Data (mais recente)</option>
+                    <option value="data_asc">Data (mais antiga)</option>
+                    <option value="risco">Nível de risco</option>
+                </select>
+            </div>
+
+            <!-- Select: Filtrar por parecer -->
+            <div class="form-group" style="flex:1;min-width:180px;margin:0;">
+                <label>Filtrar por parecer</label>
+                <select id="filtro-parecer" onchange="aplicarFiltrosVistoria()">
+                    <option value="">Todos</option>
+                    <option value="risco_iminente">Risco iminente</option>
+                    <option value="risco_moderado">Risco moderado</option>
+                    <option value="sem_risco">Sem risco</option>
+                </select>
+            </div>
+
+            <button class="btn-out" onclick="limparFiltrosVistoria()">Limpar</button>
+        </div>
+    </div>
+
+    <div style="margin-bottom:20px;">
+        <button class="btn" onclick="toggleForm('form-vistoria')">+ Nova Vistoria</button>
+    </div>
+
+    <!-- Tabela de Vistorias -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr><th>Data</th><th>Imóvel</th><th>Parecer</th><th>Técnico</th></tr>
+            </thead>
+            <tbody id="tabela-vistorias">
+                <tr data-parecer="risco_iminente" data-data="2024-05-15" data-texto="Rua A, 1 Carlos">
+                    <td>15/05/2024</td><td>Rua A, 1</td>
+                    <td><span class="badge b-alta">Risco iminente</span></td><td>Carlos</td>
+                </tr>
+                <tr data-parecer="risco_iminente" data-data="2024-05-14" data-texto="Rua B, 2 Ana">
+                    <td>14/05/2024</td><td>Rua B, 2</td>
+                    <td><span class="badge b-alta">Risco iminente</span></td><td>Ana</td>
+                </tr>
+                <tr data-parecer="risco_moderado" data-data="2024-05-12" data-texto="Rua X, 10 Carlos">
+                    <td>12/05/2024</td><td>Rua X, 10</td>
+                    <td><span class="badge b-media">Risco moderado</span></td><td>Carlos</td>
+                </tr>
+                <tr data-parecer="risco_moderado" data-data="2024-05-10" data-texto="Rua C, 3 Ana">
+                    <td>10/05/2024</td><td>Rua C, 3</td>
+                    <td><span class="badge b-media">Risco moderado</span></td><td>Ana</td>
+                </tr>
+                <tr data-parecer="sem_risco" data-data="2024-05-08" data-texto="Rua D, 4 Carlos">
+                    <td>08/05/2024</td><td>Rua D, 4</td>
+                    <td><span class="badge b-ativa">Sem risco</span></td><td>Carlos</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+      <!-- =================================================== -->
+      <!-- 3.8 TELA: OCORRÊNCIAS (F9)                          -->
+      <!-- =================================================== -->
+      <div id="ocorrencias" class="page">
+        <div id="form-ocorrencia" class="inline-form">
+          <h3 style="margin-bottom:15px;color:var(--azul);">Registrar Ocorrência</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Data e Hora</label><input type="datetime-local"></div>
+            <div class="form-group"><label>Tipo de Evento</label><select><option>Deslizamento planar</option><option>Inundação</option><option>Enxurrada</option></select></div>
+            <div class="form-group"><label>Origem</label><select><option>Telefone 199</option><option>Presencial</option><option>Órgão público</option><option>Equipe em campo</option></select></div>
+            <div class="form-group"><label>Urgência</label><select><option>Baixa</option><option>Média</option><option>Alta</option></select></div>
+            <div class="form-group full"><label>Descrição</label><textarea></textarea></div>
+          </div>
+          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-ocorrencia')">Cancelar</button> <button class="btn" onclick="toggleForm('form-ocorrencia')">Salvar</button></div>
+        </div>
+        
+      <!-- Filtros de Ocorrências -->
+<div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+    <div style="display:flex;gap:15px;align-items:flex-end;flex-wrap:wrap;">
+        
+        <!-- Select de Status (legendado) -->
+        <div class="form-group" style="flex:1;min-width:150px;margin:0;">
+            <label for="filtro-status-ocorrencia">Status</label>
+            <select id="filtro-status-ocorrencia" onchange="aplicarFiltrosOcorrencia()">
+                <option value="aberta" selected>Aberta</option>
+                <option value="em_atendimento">Em atendimento</option>
+                <option value="encerrada">Encerrada</option>
+                <option value="">Todas</option>
+            </select>
+        </div>
+
+        <!-- Select de Urgência (legendado) -->
+        <div class="form-group" style="flex:1;min-width:150px;margin:0;">
+            <label for="filtro-urgencia-ocorrencia">Urgência</label>
+            <select id="filtro-urgencia-ocorrencia" onchange="aplicarFiltrosOcorrencia()">
+                <option value="">Todas</option>
+                <option value="alta">Alta</option>
+                <option value="media">Média</option>
+                <option value="baixa">Baixa</option>
+            </select>
+        </div>
+
+        <button class="btn-out" onclick="limparFiltrosOcorrencia()">Limpar</button>
+    </div>
+</div>
+        <!-- AQUI ESTÁ O BOTÃO NOVO -->
+<div style="margin-bottom:20px;">
+    <button class="btn" onclick="toggleForm('form-ocorrencia')">+ Nova Ocorrência</button>
+</div>
+<!-- FIM DO BOTÃO NOVO -->
+        
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Data</th><th>Evento</th><th>Urgência</th><th>Status</th></tr></thead>
+            <tbody><tr><td>Hoje 14:30</td><td>Deslizamento</td><td><span class="badge b-alta">Alta</span></td><td>Aberta</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.9 TELA: ABRIGOS (F10)                             -->
+      <!-- =================================================== -->
+      <div id="abrigos" class="page">
+        <div id="form-abrigo" class="inline-form">
+          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Abrigo</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Nome</label><input type="text"></div>
+            <div class="form-group"><label>Tipo</label><select><option>Escola</option><option>Ginásio</option><option>Igreja</option><option>Centro comunitário</option><option>Outro</option></select></div>
+            <div class="form-group"><label>Bairro</label><select><option>Bairro A</option></select></div>
+            <div class="form-group"><label>Capacidade</label><input type="number" min="1"></div>
+          </div>
+          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-abrigo')">Cancelar</button> <button class="btn" onclick="toggleForm('form-abrigo')">Salvar</button></div>
+        </div>
+        <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+    <div style="display:flex;gap:15px;align-items:flex-end;">
+        <div class="form-group" style="flex:1;margin:0;">
+            <label>Buscar por nome, bairro ou tipo</label>
+            <input type="text" placeholder="Digite para filtrar...">
+        </div>
+        <button class="btn">Buscar</button>
+    </div>
+</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+          <h3>Abrigos com Vagas</h3>
+          <button class="btn" onclick="toggleForm('form-abrigo')">+ Novo abrigo</button>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Nome</th><th>Tipo</th><th>Capacidade</th><th>Vagas</th></tr></thead>
+            <tbody><tr><td>Escola X</td><td>Escola</td><td>100</td><td>60</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.10 TELA: BAIRROS (F4)                             -->
+      <!-- =================================================== -->
+      <div id="bairros" class="page">
+        <div id="form-bairro" class="inline-form">
+          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Localidade</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Nome</label><input type="text"></div>
+            <div class="form-group"><label>Distrito</label><input type="text"></div>
+            <div class="form-group"><label>Zona</label><select><option>Urbana</option><option>Rural</option></select></div>
+          </div>
+          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-bairro')">Cancelar</button> <button class="btn" onclick="toggleForm('form-bairro')">Salvar</button></div>
+        </div>
+        <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+    <div style="display:flex;gap:15px;align-items:flex-end;">
+        <div class="form-group" style="flex:1;margin:0;">
+            <label>Buscar por nome ou distrito</label>
+            <input type="text" placeholder="Digite para filtrar...">
+        </div>
+        <button class="btn">Buscar</button>
+    </div>
+</div>
+        <div style="margin-bottom:20px;"><button class="btn" onclick="toggleForm('form-bairro')">+ Nova localidade</button></div>
+        
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Nome</th><th>Distrito</th><th>Zona</th></tr></thead>
+            <tbody><tr><td>Bairro A</td><td>Sede</td><td>Urbana</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.11 TELA: USUÁRIOS (F2) - Apenas Gestor            -->
+      <!-- =================================================== -->
+      <div id="usuarios" class="page">
+        <div id="form-usuario" class="inline-form">
+          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Usuário</h3>
+              <div class="form-grid">
+      <div class="form-group full"><label>Nome Completo</label><input type="text" required></div>
+      
+      <div class="form-group"><label>CPF</label><input type="text" placeholder="000.000.000-00" required></div>
+      <div class="form-group"><label>Matrícula</label><input type="text" required></div>
+      
+      <div class="form-group"><label>E-mail</label><input type="email" required></div>
+      <div class="form-group"><label>Celular</label><input type="tel" placeholder="(28) 00000-0000" required></div>
+      
+      <div class="form-group"><label>Perfil</label>
+        <select>
+          <option>Agente</option>
+          <option>Técnico vistoriador</option>
+          <option>Gestor</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Senha Inicial</label><input type="password" placeholder="Mínimo 8 caracteres"></div>
+      
+      <!-- NOVO: Campos de Endereço (Exigidos pelo Requisito F2 e pelo DDL) -->
+      <div class="form-group full" style="margin-top: 10px; border-top: 1px solid var(--borda); padding-top: 15px;">
+          <label style="color: var(--laranja);">Endereço Residencial</label>
+      </div>
+      <div class="form-group full"><label>Logradouro (Rua/Avenida)</label><input type="text" placeholder="Ex: Rua das Flores" required></div>
+      <div class="form-group"><label>Número</label><input type="text" placeholder="Ex: 123" required></div>
+      <div class="form-group"><label>CEP</label><input type="text" placeholder="00000000" required></div>
+      <div class="form-group full"><label>Bairro</label><select required><option>Bairro A</option></select></div>
+    </div>
+          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-usuario')">Cancelar</button> <button class="btn" onclick="toggleForm('form-usuario')">Salvar</button></div>
+        </div>
+        <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+    <div style="display:flex;gap:15px;align-items:flex-end;">
+        <div class="form-group" style="flex:1;margin:0;">
+            <label>Buscar por nome, matrícula ou e-mail</label>
+            <input type="text" placeholder="Digite para filtrar...">
+        </div>
+        <button class="btn">Buscar</button>
+    </div>
+</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+          <h3>Usuários</h3>
+          <button class="btn" onclick="toggleForm('form-usuario')">+ Novo usuário</button>
+        </div>
+        
+        <div class="table-container">
+          <table>
+            <thead><tr><th>Nome</th><th>Perfil</th><th>Status</th></tr></thead>
+            <tbody><tr><td>Carlos Andrade</td><td>Agente</td><td><span class="badge b-ativa">Ativo</span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- ========================================================= -->
+<!-- BLOCO 4: JAVASCRIPT (AÇÕES E NAVEGAÇÃO)                   -->
+<!-- ========================================================= -->
+<script>
+/* ========================================================= */
+/* 4.1 FUNÇÃO DE LOGIN                                       */
+/* - Pega o e-mail e senha dos inputs.                       */
+/* - Se algum estiver vazio, mostra um alerta.               */
+/* - Se preenchido, esconde o login e mostra o sistema.      */
+/* ========================================================= */
+function entrar(){
+  var email=document.getElementById('email').value;
+  var senha=document.getElementById('senha').value;
+  
+  if(email===""||senha===""){
+    alert("Preencha e-mail e senha para entrar.");
+    return;
+  }
+  
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.body.classList.add('logado');
+}
+
+/* ========================================================= */
+/* 4.2 FUNÇÃO DE LOGOUT (SAIR)                               */
+/* - Esconde o sistema e volta para o login.                 */
+/* - Limpa os campos de e-mail e senha.                      */
+/* ========================================================= */
+function sair(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+  document.getElementById('email').value='';
+  document.getElementById('senha').value='';
+  document.body.classList.remove('logado');
+}
+
+/* ========================================================= */
+/* 4.3 FUNÇÃO DE NAVEGAÇÃO ENTRE TELAS                       */
+/* - Esconde todas as divs com class="page".                 */
+/* - Mostra apenas a tela clicada.                           */
+/* - Atualiza o item do menu lateral (classe active).        */
+/* - Atualiza o título no topo da tela.                      */
+/* ========================================================= */
+function mudarTela(id,menu){
+  var paginas=document.querySelectorAll('.page');
+  for(var i=0;i<paginas.length;i++){paginas[i].classList.remove('active');}
+  
+  document.getElementById(id).classList.add('active');
+  
+  var itens=document.querySelectorAll('.nav-menu li');
+  for(var i=0;i<itens.length;i++){itens[i].classList.remove('active');}
+  if(menu){menu.classList.add('active');}
+  
+  var titulos={
+    'painel':'Painel',
+    'areas':'Áreas de Risco',
+    'imoveis':'Imóveis',
+    'familias':'Famílias',
+    'vistorias':'Vistorias',
+    'ocorrencias':'Ocorrências',
+    'abrigos':'Abrigos',
+    'bairros':'Bairros e Localidades',
+    'usuarios':'Gerenciar Usuários'
+  };
+  document.getElementById('titulo').innerText=titulos[id]||'Painel';
+}
+
+/* ========================================================= */
+/* 4.4 FUNÇÃO PARA ABRIR/FECHAR FORMULÁRIOS                  */
+/* - Recebe o ID do formulário e alterna entre block e none. */
+/* ========================================================= */
+function toggleForm(id){
+  var form=document.getElementById(id);
+  if(form.style.display==='block'){
+    form.style.display='none';
+  } else {
+    form.style.display='block';
+  }
+}
+// =========================================================
+// FILTRO E ORDENAÇÃO DE VISTORIAS (com <select>)
+// =========================================================
+function aplicarFiltrosVistoria() {
+    var termo = document.getElementById('busca-vistoria').value.toLowerCase();
+    var parecerFiltro = document.getElementById('filtro-parecer').value;
+    var ordem = document.getElementById('ordem-vistoria').value;
+    var linhas = Array.from(document.querySelectorAll('#tabela-vistorias tr'));
+
+    // 1. Filtrar
+    linhas.forEach(function(linha) {
+        var texto = linha.getAttribute('data-texto').toLowerCase();
+        var parecer = linha.getAttribute('data-parecer');
+        var mostra = true;
+
+        if (termo && texto.indexOf(termo) === -1) mostra = false;
+        if (parecerFiltro && parecer !== parecerFiltro) mostra = false;
+
+        linha.style.display = mostra ? '' : 'none';
+    });
+
+    // 2. Ordenar
+    var prioridadeRisco = { 'risco_iminente': 1, 'risco_moderado': 2, 'sem_risco': 3 };
+
+    linhas.sort(function(a, b) {
+        var dataA = a.getAttribute('data-data');
+        var dataB = b.getAttribute('data-data');
+
+        if (ordem === 'data_desc') {
+            return dataB.localeCompare(dataA);
+        } else if (ordem === 'data_asc') {
+            return dataA.localeCompare(dataB);
+        } else if (ordem === 'risco') {
+            var pa = prioridadeRisco[a.getAttribute('data-parecer')] || 99;
+            var pb = prioridadeRisco[b.getAttribute('data-parecer')] || 99;
+            if (pa !== pb) return pa - pb;
+            return dataB.localeCompare(dataA);
+        }
+        return 0;
+    });
+
+    // 3. Reinserir na tabela
+    var tabela = document.getElementById('tabela-vistorias');
+    linhas.forEach(function(linha) { tabela.appendChild(linha); });
+}
+
+function limparFiltrosVistoria() {
+    document.getElementById('busca-vistoria').value = '';
+    document.getElementById('filtro-parecer').value = '';
+    document.getElementById('ordem-vistoria').value = 'data_desc';
+    aplicarFiltrosVistoria();
+}
+
+// Aplica ao carregar a página
+document.addEventListener('DOMContentLoaded', aplicarFiltrosVistoria);
+
+/// =========================================================
+// MAPA INTERATIVO DE ÁREAS DE RISCO (Preparado para PHP)
+// =========================================================
+document.addEventListener('DOMContentLoaded', function() {
+    var mapa = L.map('mapa-areas').setView([-20.763, -41.533], 13);
+
+    // Usando OpenStreetMap (vai funcionar quando você estiver no localhost)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(mapa);
+
+    // Dados fixos para o protótipo (depois o PHP vai substituir)
+    var areas = [
+        { codigo: 'AR-001', bairro: 'Bairro A', grau: 'Muito alto', lat: -20.760, lng: -41.530 },
+        { codigo: 'AR-002', bairro: 'Bairro B', grau: 'Médio', lat: -20.770, lng: -41.540 },
+        { codigo: 'AR-003', bairro: 'Bairro C', grau: 'Baixo', lat: -20.755, lng: -41.525 }
+    ];
+
+    areas.forEach(function(area) {
+        var cor = area.grau === 'Muito alto' ? '#E74C3C' :
+                  area.grau === 'Alto' ? '#FF7F00' :
+                  area.grau === 'Médio' ? '#F1C40F' : '#2ECC71';
+
+        var icone = L.divIcon({
+            className: '',
+            html: '<div style="background:' + cor + ';width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:10px;">' + area.codigo.replace('AR-', '') + '</div>',
+            iconSize: [30, 30],
+            iconAnchor: [15, 15]
+        });
+
+        L.marker([area.lat, area.lng], { icon: icone })
+            .addTo(mapa)
+            .bindPopup('<b>' + area.codigo + '</b><br>' + area.bairro);
+    });
+
+    // CAPTURA O CLIQUE NO MAPA
+    var marcadorSelecionado = null;
+    mapa.on('click', function(e) {
+        if (marcadorSelecionado) {
+            mapa.removeLayer(marcadorSelecionado);
+        }
+        marcadorSelecionado = L.marker(e.latlng).addTo(mapa);
+        
+        // Preenche os campos que o PHP vai ler
+        document.getElementById('latitude').value = e.latlng.lat.toFixed(6);
+        document.getElementById('longitude').value = e.latlng.lng.toFixed(6);
+        
+        // Abre o formulário para o usuário terminar de preencher
+        document.getElementById('form-area').style.display = 'block';
+    });
+});
+
+// =========================================================
+// FILTRO DE FAMÍLIAS (por nome, CPF ou endereço)
+// =========================================================
+function aplicarFiltroFamilia() {
+    var termo = document.getElementById('busca-familia').value.toLowerCase();
+    var linhas = document.querySelectorAll('#tabela-familias tr');
+
+    linhas.forEach(function(linha) {
+        var texto = linha.getAttribute('data-texto');
+        if (termo === '' || texto.indexOf(termo) !== -1) {
+            linha.style.display = '';
+        } else {
+            linha.style.display = 'none';
+        }
+    });
+}
+
+function limparFiltroFamilia() {
+    document.getElementById('busca-familia').value = '';
+    aplicarFiltroFamilia();
+}
+</script>
+</body>
+</html>
