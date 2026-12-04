@@ -6,6 +6,7 @@
 <title>Defesa Civil · Alegre</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/js/api.js"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script src="https://unpkg.com/leaflet-header@1.0.0/leaflet-header.js"></script>
 
@@ -264,26 +265,24 @@ body.logado li.gestor-only{display:list-item;}
 
             <!-- Formulário (Fica escondido por padrão, mas flutua sobre o mapa) -->
             <div id="form-area" class="inline-form" style="margin: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); border-right: 5px solid var(--laranja);">
-                <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Área de Risco</h3>
-                <div class="form-grid" style="grid-template-columns: 1fr;"> <!-- Força 1 coluna para caber no painel -->
-                    <div class="form-group"><label>Código</label><input type="text" placeholder="AR-001"></div>
-                    <div class="form-group"><label>Bairro</label><select><option>Bairro A</option></select></div>
-                    <div class="form-group"><label>Tipos de Risco (Segure Ctrl para marcar vários)</label><select multiple size="5" style="height: auto;"><option>Deslizamento planar</option><option>Queda ou rolamento de blocos</option><option>Rastejo</option><option>Erosão</option><option>Inundação</option><option>Enxurrada</option><option>Corrida de detritos</option></select></div>
-                    <div class="form-group"><label>Grau de Risco</label><select><option>Baixo</option><option>Médio</option><option>Alto</option><option>Muito alto</option></select></div>
-                    <div class="form-group"><label>Data do Mapeamento</label><input type="date"></div>
-                    <div class="form-group"><label>Órgão Responsável</label><input type="text" placeholder="CPRM"></div>
-                    <div class="form-group full"><label>Descrição de Referência</label><textarea></textarea></div>
-                    
-                    <!-- Campos ocultos preparados para o PHP -->
-                    <input type="hidden" name="latitude" id="latitude">
-                    <input type="hidden" name="longitude" id="longitude">
-                </div>
-                <div style="text-align:right; margin-top: 10px;">
-                    <button class="btn-out" onclick="toggleForm('form-area')">Cancelar</button> 
-                    <button class="btn" onclick="toggleForm('form-area')">Salvar</button>
-                </div>
-            </div>
-
+    <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Área de Risco</h3>
+    <div class="form-grid" style="grid-template-columns: 1fr;">
+        <div class="form-group"><label>Código</label><input type="text" id="area-codigo" placeholder="AR-001"></div>
+        <div class="form-group"><label>Bairro</label><select id="area-bairro"></select></div>
+        <div class="form-group"><label>Tipos de Risco (Segure Ctrl para marcar vários)</label><select id="area-tipologias" multiple size="5" style="height: auto;"></select></div>
+        <div class="form-group"><label>Grau de Risco</label><select id="area-grau"><option>Baixo</option><option>Médio</option><option>Alto</option><option>Muito alto</option></select></div>
+        <div class="form-group"><label>Data do Mapeamento</label><input type="date" id="area-data"></div>
+        <div class="form-group"><label>Órgão Responsável</label><input type="text" id="area-orgao" placeholder="CPRM"></div>
+        <div class="form-group full"><label>Descrição de Referência</label><textarea id="area-descricao"></textarea></div>
+        
+        <input type="hidden" name="latitude" id="latitude">
+        <input type="hidden" name="longitude" id="longitude">
+    </div>
+    <div style="text-align:right; margin-top: 10px;">
+        <button class="btn-out" onclick="toggleForm('form-area')">Cancelar</button> 
+        <button class="btn" onclick="salvarArea()">Salvar</button>
+    </div>
+</div>
             <!-- Filtros e Listagem Rápida -->
             <div style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px); padding: 20px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
                 <h4 style="color:var(--azul); margin-bottom: 15px;">Filtros de Busca</h4>
@@ -314,17 +313,16 @@ body.logado li.gestor-only{display:list-item;}
       <!-- =================================================== -->
       <div id="imoveis" class="page">
         <div id="form-imovel" class="inline-form">
-          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Imóvel</h3>
-          <div class="form-grid">
-            <div class="form-group full"><label>Endereço</label><input type="text" placeholder="Rua, número"></div>
-            <div class="form-group"><label>Bairro</label><select><option>Bairro A</option></select></div>
-            <div class="form-group"><label>Área de Risco</label><select><option>Nenhuma</option><option>AR-001</option></select></div>
-            <div class="form-group"><label>Tipo de Construção</label><select><option>Alvenaria</option><option>Madeira</option><option>Mista</option><option>Outro</option></select></div>
-            <div class="form-group"><label>Uso</label><select><option>Residencial</option><option>Comercial</option><option>Misto</option></select></div>
-          </div>
-          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-imovel')">Cancelar</button> <button class="btn" onclick="toggleForm('form-imovel')">Salvar</button></div>
-        </div>
-        
+  <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Imóvel</h3>
+  <div class="form-grid">
+    <div class="form-group full"><label>Endereço</label><input type="text" id="imovel-endereco" placeholder="Rua, número"></div>
+    <div class="form-group"><label>Bairro</label><select id="imovel-bairro"></select></div>
+    <div class="form-group"><label>Área de Risco</label><select id="imovel-area"><option value="">Nenhuma</option></select></div>
+    <div class="form-group"><label>Tipo de Construção</label><select id="imovel-tipo"><option>Alvenaria</option><option>Madeira</option><option>Mista</option><option>Outro</option></select></div>
+    <div class="form-group"><label>Uso</label><select id="imovel-uso"><option>Residencial</option><option>Comercial</option><option>Misto</option></select></div>
+  </div>
+  <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-imovel')">Cancelar</button> <button class="btn" onclick="salvarImovel()">Salvar</button></div>
+</div>
        <!-- Filtros de Imóveis -->
 <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
     <div style="display:flex;gap:15px;align-items:flex-end;flex-wrap:wrap;">
@@ -353,6 +351,7 @@ body.logado li.gestor-only{display:list-item;}
           <table>
             <thead><tr><th>Endereço</th><th>Bairro</th><th>Uso</th><th>Situação</th></tr></thead>
             <tbody><tr><td>Rua X, 10</td><td>Bairro A</td><td>Residencial</td><td><span class="badge b-alta">Interditado</span></td></tr></tbody>
+            <tbody id="tabela-imoveis"></tbody>
           </table>
         </div>
       </div>
@@ -361,17 +360,20 @@ body.logado li.gestor-only{display:list-item;}
       <!-- 3.6 TELA: FAMÍLIAS (F3)                             -->
       <!-- =================================================== -->
       <div id="familias" class="page">
-        <div id="form-familia" class="inline-form">
+      <div id="form-familia" class="inline-form">
   <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Família</h3>
   <div class="form-grid">
-    <div class="form-group full"><label>Imóvel</label><select><option>Rua X, 10</option></select></div>
-    <div class="form-group"><label>Nome do Responsável</label><input type="text"></div>
-    <div class="form-group"><label>CPF do Responsável</label><input type="text" placeholder="000.000.000-00"></div>
-    <div class="form-group"><label>Data de Nascimento</label><input type="date"></div>
-    <div class="form-group"><label>Telefone</label><input type="text" placeholder="(28) 00000-0000"></div>
-    <div class="form-group full"><label>E-mail de Contato</label><input type="email"></div>
+    <div class="form-group full"><label>Imóvel</label><select id="familia-imovel"></select></div>
+    <div class="form-group"><label>Nome do Responsável</label><input type="text" id="familia-nome"></div>
+    <div class="form-group"><label>CPF do Responsável</label><input type="text" id="familia-cpf" placeholder="000.000.000-00"></div>
+    <div class="form-group"><label>Data de Nascimento</label><input type="date" id="familia-nascimento"></div>
+    <div class="form-group"><label>Telefone</label><input type="text" id="familia-telefone" placeholder="(28) 00000-0000"></div>
+    <div class="form-group full"><label>E-mail de Contato</label><input type="email" id="familia-email"></div>
   </div>
-  <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-familia')">Cancelar</button> <button class="btn" onclick="toggleForm('form-familia')">Salvar</button></div>
+  <div style="text-align:right;">
+    <button class="btn-out" onclick="toggleForm('form-familia')">Cancelar</button>
+    <button class="btn" onclick="salvarFamilia()">Salvar</button>
+  </div>
 </div>
         
         <!-- Card de Filtro de Famílias -->
@@ -701,18 +703,43 @@ body.logado li.gestor-only{display:list-item;}
 /* - Se algum estiver vazio, mostra um alerta.               */
 /* - Se preenchido, esconde o login e mostra o sistema.      */
 /* ========================================================= */
-function entrar(){
-  var email=document.getElementById('email').value;
-  var senha=document.getElementById('senha').value;
+async function entrar(){
+  const email = getVal('email');
+  const senha = getVal('senha');
   
-  if(email===""||senha===""){
-    alert("Preencha e-mail e senha para entrar.");
+  if (!email || !senha) {
+    toast('Preencha e-mail e senha para entrar.', 'aviso');
     return;
   }
   
-  document.getElementById('login').style.display='none';
-  document.getElementById('app').style.display='block';
+  const resp = await apiFetch('api/auth.php?action=login', {
+    method: 'POST',
+    body: { email, senha }
+  });
+  
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha no login.', 'erro');
+    return;
+  }
+  
+  window.USUARIO_LOGADO = resp.data;
+  
+  const span = document.querySelector('.user-info span strong');
+  if (span) span.textContent = resp.data.nome;
+  
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
   document.body.classList.add('logado');
+  
+  toast(`Bem-vindo(a), ${resp.data.nome}!`, 'sucesso');
+  
+  if (resp.data.perfis.includes('gestor')) {
+    document.body.classList.add('logado-gestor');
+  }
+  carregarLookups();
+  carregarTabelaAreas();
+  carregarTabelaImoveis();
+  carregarTabelaFamilias();
 }
 
 /* ========================================================= */
@@ -720,12 +747,16 @@ function entrar(){
 /* - Esconde o sistema e volta para o login.                 */
 /* - Limpa os campos de e-mail e senha.                      */
 /* ========================================================= */
-function sair(){
-  document.getElementById('app').style.display='none';
-  document.getElementById('login').style.display='flex';
-  document.getElementById('email').value='';
-  document.getElementById('senha').value='';
+async function sair(){
+  await apiFetch('api/auth.php?action=logout', { method: 'POST' });
+  window.USUARIO_LOGADO = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login').style.display = 'flex';
+  document.getElementById('email').value = '';
+  document.getElementById('senha').value = '';
   document.body.classList.remove('logado');
+  document.body.classList.remove('logado-gestor');
+  toast('Sessão encerrada.', 'info');
 }
 
 /* ========================================================= */
@@ -883,23 +914,408 @@ document.addEventListener('DOMContentLoaded', function() {
 // FILTRO DE FAMÍLIAS (por nome, CPF ou endereço)
 // =========================================================
 function aplicarFiltroFamilia() {
-    var termo = document.getElementById('busca-familia').value.toLowerCase();
-    var linhas = document.querySelectorAll('#tabela-familias tr');
-
-    linhas.forEach(function(linha) {
-        var texto = linha.getAttribute('data-texto');
-        if (termo === '' || texto.indexOf(termo) !== -1) {
-            linha.style.display = '';
-        } else {
-            linha.style.display = 'none';
-        }
-    });
+  const termo = document.getElementById('busca-familia').value.toLowerCase().trim();
+  const linhas = document.querySelectorAll('#tabela-familias tr');
+  linhas.forEach(function(linha) {
+    const texto = linha.textContent.toLowerCase();
+    if (termo === '' || texto.includes(termo)) {
+      linha.style.display = '';
+    } else {
+      linha.style.display = 'none';
+    }
+  });
 }
 
 function limparFiltroFamilia() {
-    document.getElementById('busca-familia').value = '';
-    aplicarFiltroFamilia();
+  const el = document.getElementById('busca-familia');
+  if (el) el.value = '';
+  aplicarFiltroFamilia();
 }
+function aplicarFiltrosImovel() {
+  const termo = (document.getElementById('busca-imovel')?.value || '').toLowerCase().trim();
+  const situacao = document.getElementById('filtro-situacao-imovel')?.value || '';
+  const linhas = document.querySelectorAll('#imoveis table tbody tr');
+
+  linhas.forEach(function(linha) {
+    const texto = linha.textContent.toLowerCase();
+
+    // Verifica situação pelo badge (texto)
+    let situacaoLinha = '';
+    if (texto.includes('interditado')) situacaoLinha = 'interditado';
+    else if (texto.includes('monitorado')) situacaoLinha = 'monitorado';
+    else if (texto.includes('normal')) situacaoLinha = 'normal';
+
+    const combinaTexto = (termo === '' || texto.includes(termo));
+    const combinaSituacao = (situacao === '' || situacaoLinha === situacao);
+
+    linha.style.display = (combinaTexto && combinaSituacao) ? '' : 'none';
+  });
+}
+function limparFiltrosImovel() {
+  const el1 = document.getElementById('busca-imovel');
+  const el2 = document.getElementById('filtro-situacao-imovel');
+  if (el1) el1.value = '';
+  if (el2) el2.value = '';
+  aplicarFiltrosImovel();
+}
+// ============================================================
+// CARREGAR LOOKUPS NOS SELECTS
+// ============================================================
+async function carregarLookups() {
+  const resp = await apiFetch('api/lookups.php');
+  if (!resp.ok) {
+    console.error('Falha ao carregar lookups:', resp);
+    return;
+  }
+  const d = resp.data;
+
+  // Bairros
+  const bairros = d.bairros.map(b => ({
+    id: b.idbairro,
+    rotulo: `${b.nome} (${b.distrito})`
+  }));
+  popularSelect('area-bairro', bairros, 'id', 'rotulo');
+  popularSelect('imovel-bairro', bairros, 'id', 'rotulo');
+  popularSelect('ocorrencia-bairro', bairros, 'id', 'rotulo');
+  popularSelect('abrigo-bairro', bairros, 'id', 'rotulo');
+  popularSelect('usuario-bairro', bairros, 'id', 'rotulo');
+
+  // Áreas de Risco
+  const areas = d.areas.filter(a => a.ativo == 1).map(a => ({
+    id: a.idareaRisco,
+    rotulo: `${a.codigo} - ${a.bairro_nome}`
+  }));
+  popularSelect('imovel-area', areas, 'id', 'rotulo', 'Nenhuma');
+  popularSelect('ocorrencia-area', areas, 'id', 'rotulo', 'Nenhuma');
+
+  // Imóveis
+  const imoveis = d.imoveis.map(i => ({
+    id: i.idimovel,
+    rotulo: `${i.logradouro}, ${i.numero} - ${i.bairro_nome}`
+  }));
+  popularSelect('familia-imovel', imoveis, 'id', 'rotulo');
+  popularSelect('vistoria-imovel', imoveis, 'id', 'rotulo');
+
+  // Tipologias (multi-select)
+  const selTipo = document.getElementById('area-tipologias');
+  if (selTipo) {
+    selTipo.innerHTML = '';
+    d.tipologias.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.valor;
+      opt.textContent = t.rotulo;
+      selTipo.appendChild(opt);
+    });
+  }
+
+  // Sinais (multi-select)
+  const selSinal = document.getElementById('vistoria-sinais');
+  if (selSinal) {
+    selSinal.innerHTML = '';
+    d.sinais.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.valor;
+      opt.textContent = s.rotulo;
+      selSinal.appendChild(opt);
+    });
+  }
+
+  console.log('Lookups carregados:', d);
+}
+
+// ============================================================
+// SALVAR ÁREA DE RISCO (CREATE)
+// ============================================================
+async function salvarArea() {
+  const codigo      = getVal('area-codigo');
+  const bairro      = getVal('area-bairro');
+  const tipologias  = getMultiSelect('area-tipologias');
+  const grau        = getVal('area-grau');
+  const data        = getVal('area-data');
+  const orgao       = getVal('area-orgao');
+  const descricao   = getVal('area-descricao');
+
+  if (!codigo || !bairro || !grau || !data || !orgao || !descricao) {
+    toast('Preencha todos os campos obrigatórios.', 'aviso');
+    return;
+  }
+  if (tipologias.length === 0) {
+    toast('Selecione pelo menos um tipo de risco.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch('api/areas.php', {
+    method: 'POST',
+    body: { codigo, bairro, tipologias, grau, data, orgao, descricao }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Área de risco cadastrada com sucesso!', 'sucesso');
+  limparForm('area-');
+  toggleForm('form-area');
+  carregarLookups(); // recarrega para incluir a nova área nos selects
+}
+// ============================================================
+// EXCLUIR ÁREA DE RISCO (DELETE = soft delete)
+// ============================================================
+async function excluirArea(id, codigo) {
+  const motivo = prompt(`Motivo da inativação da área ${codigo}:`, 'Area inativada pelo usuario.');
+  if (motivo === null) return; // usuário cancelou
+  if (!motivo.trim()) {
+    toast('Informe o motivo da inativação.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch(`api/areas.php?id=${id}`, {
+    method: 'DELETE',
+    body: { motivo }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao inativar.', 'erro');
+    return;
+  }
+
+  toast('Área de risco inativada com sucesso!', 'sucesso');
+  carregarLookups();
+  carregarTabelaAreas();
+}
+// ============================================================
+// CARREGAR TABELA DE ÁREAS (READ)
+// ============================================================
+async function carregarTabelaAreas() {
+  const resp = await apiFetch('api/areas.php');
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao carregar áreas.', 'erro');
+    return;
+  }
+
+  // Atualizar a lista lateral do mapa
+  const lista = document.querySelector('#areas ul');
+  if (lista) {
+    lista.innerHTML = '';
+    resp.data.forEach(a => {
+      const li = document.createElement('li');
+      const grauLabel = {
+        'baixo': 'Baixo',
+        'medio': 'Médio',
+        'alto': 'Alto',
+        'muito_alto': 'Muito alto'
+      }[a.grau] || a.grau;
+      li.innerHTML = `
+        <strong>${a.codigo}</strong> - ${a.bairro_nome} · ${grauLabel}
+        ${a.ativo == 1
+          ? `<button class="btn-out" style="padding:2px 8px;font-size:11px;margin-left:8px;" onclick="excluirArea(${a.idareaRisco}, '${a.codigo}')">Inativar</button>`
+          : `<span class="badge b-alta" style="margin-left:8px;">Inativa</span>`
+        }
+      `;
+      lista.appendChild(li);
+    });
+  }
+}
+// ============================================================
+// SALVAR IMÓVEL (CREATE)
+// ============================================================
+async function salvarImovel() {
+  const endereco = getVal('imovel-endereco');
+  const bairro   = getVal('imovel-bairro');
+  const area     = getVal('imovel-area');
+  const tipo     = getVal('imovel-tipo');
+  const uso      = getVal('imovel-uso');
+
+  if (!endereco || !bairro || !tipo || !uso) {
+    toast('Preencha todos os campos obrigatórios.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch('api/imoveis.php', {
+    method: 'POST',
+    body: { endereco, bairro, area, tipo, uso }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Imóvel cadastrado com sucesso!', 'sucesso');
+  limparForm('imovel-');
+  toggleForm('form-imovel');
+  carregarLookups();
+  carregarTabelaImoveis();
+}
+
+// ============================================================
+// EXCLUIR IMÓVEL (DELETE = soft delete)
+// ============================================================
+async function excluirImovel(id, endereco) {
+  if (!confirmar(`Inativar o imóvel "${endereco}"?`)) return;
+
+  const resp = await apiFetch(`api/imoveis.php?id=${id}`, { method: 'DELETE' });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao inativar.', 'erro');
+    return;
+  }
+
+  toast('Imóvel inativado com sucesso!', 'sucesso');
+  carregarLookups();
+  carregarTabelaImoveis();
+}
+
+// ============================================================
+// CARREGAR TABELA DE IMÓVEIS (READ)
+// ============================================================
+async function carregarTabelaImoveis() {
+  const resp = await apiFetch('api/imoveis.php');
+  if (!resp.ok) return;
+
+  const tbody = document.getElementById('tabela-imoveis');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+  resp.data.forEach(i => {
+    const situacaoLabel = {
+      'normal': 'Normal',
+      'monitorado': 'Monitorado',
+      'interditado': 'Interditado'
+    }[i.situacao] || i.situacao;
+
+    const situacaoClasse = {
+      'normal': 'b-ativa',
+      'monitorado': 'b-media',
+      'interditado': 'b-alta'
+    }[i.situacao] || '';
+
+    const enderecoCompleto = `${i.logradouro}, ${i.numero}`;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${enderecoCompleto}</td>
+        <td>${i.bairro_nome}</td>
+        <td>${i.uso}</td>
+        <td><span class="badge ${situacaoClasse}">${situacaoLabel}</span></td>
+        <td>
+          ${i.ativo == 1
+            ? `<button class="btn-out" style="padding:4px 10px;font-size:12px;" onclick="excluirImovel(${i.idimovel}, '${enderecoCompleto.replace(/'/g, "\\'")}')">Inativar</button>`
+            : `<span class="badge b-alta">Inativo</span>`
+          }
+        </td>
+      </tr>
+    `;
+  });
+}
+// ============================================================
+// SALVAR FAMÍLIA (CREATE)
+// ============================================================
+async function salvarFamilia() {
+  const imovel     = getVal('familia-imovel');
+  const nome       = getVal('familia-nome');
+  const cpf        = getVal('familia-cpf');
+  const nascimento = getVal('familia-nascimento');
+  const telefone   = getVal('familia-telefone');
+  const email      = getVal('familia-email');
+
+  if (!imovel || !nome || !cpf || !nascimento || !telefone || !email) {
+    toast('Preencha todos os campos.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch('api/familias.php', {
+    method: 'POST',
+    body: { imovel, nome, cpf, dataNascimento: nascimento, telefone, email }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Família cadastrada com sucesso!', 'sucesso');
+  limparForm('familia-');
+  toggleForm('form-familia');
+  carregarTabelaFamilias();
+}
+
+// ============================================================
+// EXCLUIR FAMÍLIA (DELETE = soft delete)
+// ============================================================
+async function excluirFamilia(id, nome) {
+  if (!confirmar(`Inativar a família "${nome}"?`)) return;
+
+  const resp = await apiFetch(`api/familias.php?id=${id}`, { method: 'DELETE' });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao inativar.', 'erro');
+    return;
+  }
+
+  toast('Família inativada com sucesso!', 'sucesso');
+  carregarTabelaFamilias();
+}
+
+// ============================================================
+// CARREGAR TABELA DE FAMÍLIAS (READ)
+// ============================================================
+async function carregarTabelaFamilias() {
+  const resp = await apiFetch('api/familias.php');
+  if (!resp.ok) return;
+
+  const tbody = document.querySelector('#familias table tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+  resp.data.forEach(f => {
+    const statusClasse = f.ativo == 1 ? 'b-ativa' : 'b-inativa';
+    const statusLabel  = f.ativo == 1 ? 'Ativa' : 'Inativa';
+    const endereco = `${f.logradouro}, ${f.numero}`;
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${f.nomeResponsavel}</td>
+        <td>${f.CPFresponsavel}</td>
+        <td>${f.telefone}</td>
+        <td>${endereco}</td>
+        <td><span class="badge ${statusClasse}">${statusLabel}</span></td>
+        <td>
+          ${f.ativo == 1
+            ? `<button class="btn-out" style="padding:4px 10px;font-size:12px;" onclick="excluirFamilia(${f.idfamilia}, '${f.nomeResponsavel.replace(/'/g, "\\'")}')">Inativar</button>`
+            : ''
+          }
+        </td>
+      </tr>
+    `;
+  });
+}
+// ============================================================
+// VERIFICAÇÃO DE SESSÃO AO CARREGAR
+// ============================================================
+(async function verificarSessao() {
+  try {
+    const resp = await apiFetch('api/auth.php?action=sessao');
+    if (resp.ok && resp.data) {
+      window.USUARIO_LOGADO = resp.data;
+      const span = document.querySelector('.user-info span strong');
+      if (span) span.textContent = resp.data.nome;
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('app').style.display = 'block';
+      document.body.classList.add('logado');
+      if (resp.data.perfis.includes('gestor')) {
+        document.body.classList.add('logado-gestor');
+      }
+        carregarLookups();
+        carregarTabelaAreas();
+        carregarTabelaImoveis();
+        carregarTabelaFamilias();
+    }
+  } catch (e) {
+    // Sem sessão — mantém a tela de login
+  }
+})();
 </script>
 </body>
 </html>
