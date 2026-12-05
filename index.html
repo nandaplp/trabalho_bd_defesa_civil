@@ -349,8 +349,7 @@ body.logado li.gestor-only{display:list-item;}
         <!-- Tabela de listagem -->
         <div class="table-container">
           <table>
-            <thead><tr><th>Endereço</th><th>Bairro</th><th>Uso</th><th>Situação</th></tr></thead>
-            <tbody><tr><td>Rua X, 10</td><td>Bairro A</td><td>Residencial</td><td><span class="badge b-alta">Interditado</span></td></tr></tbody>
+            <thead><tr><th>Endereço</th><th>Bairro</th><th>Uso</th><th>Situação</th><th>Ações</th></tr></thead>
             <tbody id="tabela-imoveis"></tbody>
           </table>
         </div>
@@ -410,29 +409,50 @@ body.logado li.gestor-only{display:list-item;}
   <div id="vistorias" class="page">
     <!-- Formulário escondido -->
     <div id="form-vistoria" class="inline-form">
-    <h3 style="margin-bottom:15px;color:var(--azul);">Nova Vistoria</h3>
-    <div class="form-grid">
-        <div class="form-group"><label>Imóvel</label><select><option>Rua X, 10</option></select></div>
-        <div class="form-group"><label>Data da Vistoria</label><input type="date"></div>
-        <div class="form-group"><label>Motivo</label><select><option>Rotina</option><option>Solicitação</option><option>Ocorrência</option></select></div>
-        <div class="form-group"><label>Parecer Técnico</label><select><option>Sem risco</option><option>Risco moderado</option><option>Risco iminente</option></select></div>
-        
-        <!-- Sinais de Instabilidade (Múltipla Escolha) -->
-        <div class="form-group full">
-            <label>Sinais de Instabilidade Observados (segure Ctrl)</label>
-            <select multiple size="4">
-                <option>Trincas no solo</option>
-                <option>Degraus de abatimento</option>
-                <option>Trincas em moradias ou muros</option>
-                <option>Árvores ou postes inclinados</option>
-                <option>Cicatriz de deslizamento</option>
-                <option>Feição erosiva</option>
-                <option>Proximidade de córrego</option>
-            </select>
-        </div>
-        <div class="form-group full"><label>Observações (obrigatório se risco iminente)</label><textarea></textarea></div>
+  <h3 style="margin-bottom:15px;color:var(--azul);">Nova Vistoria</h3>
+  <div class="form-grid">
+    <div class="form-group"><label>Imóvel</label><select id="vistoria-imovel"></select></div>
+    <div class="form-group"><label>Data da Vistoria</label><input type="date" id="vistoria-data"></div>
+    <div class="form-group">
+      <label>Motivo</label>
+      <select id="vistoria-motivo">
+        <option>Rotina</option>
+        <option>Solicitação</option>
+        <option>Ocorrência</option>
+      </select>
     </div>
-    <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-vistoria')">Cancelar</button> <button class="btn" onclick="toggleForm('form-vistoria')">Salvar</button></div>
+    <div class="form-group">
+      <label>Parecer Técnico</label>
+      <select id="vistoria-parecer">
+        <option>Sem risco</option>
+        <option>Risco moderado</option>
+        <option>Risco iminente</option>
+      </select>
+    </div>
+
+    <!-- Ocorrência vinculada (obrigatória se motivo = Ocorrência) -->
+    <div class="form-group full">
+      <label>Ocorrência Vinculada (obrigatória se motivo = Ocorrência)</label>
+      <select id="vistoria-ocorrencia">
+        <option value="">Nenhuma</option>
+      </select>
+    </div>
+
+    <!-- Sinais de Instabilidade (Múltipla Escolha) -->
+    <div class="form-group full">
+      <label>Sinais de Instabilidade Observados (segure Ctrl)</label>
+      <select id="vistoria-sinais" multiple size="4"></select>
+    </div>
+
+    <div class="form-group full">
+      <label>Observações (obrigatório se risco iminente)</label>
+      <textarea id="vistoria-observacoes"></textarea>
+    </div>
+  </div>
+  <div style="text-align:right;">
+    <button class="btn-out" onclick="toggleForm('form-vistoria')">Cancelar</button>
+    <button class="btn" onclick="salvarVistoria()">Salvar</button>
+  </div>
 </div>
 
     <!-- Painel de Filtros e Ordenação -->
@@ -475,51 +495,69 @@ body.logado li.gestor-only{display:list-item;}
     </div>
 
     <!-- Tabela de Vistorias -->
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr><th>Data</th><th>Imóvel</th><th>Parecer</th><th>Técnico</th></tr>
-            </thead>
-            <tbody id="tabela-vistorias">
-                <tr data-parecer="risco_iminente" data-data="2024-05-15" data-texto="Rua A, 1 Carlos">
-                    <td>15/05/2024</td><td>Rua A, 1</td>
-                    <td><span class="badge b-alta">Risco iminente</span></td><td>Carlos</td>
-                </tr>
-                <tr data-parecer="risco_iminente" data-data="2024-05-14" data-texto="Rua B, 2 Ana">
-                    <td>14/05/2024</td><td>Rua B, 2</td>
-                    <td><span class="badge b-alta">Risco iminente</span></td><td>Ana</td>
-                </tr>
-                <tr data-parecer="risco_moderado" data-data="2024-05-12" data-texto="Rua X, 10 Carlos">
-                    <td>12/05/2024</td><td>Rua X, 10</td>
-                    <td><span class="badge b-media">Risco moderado</span></td><td>Carlos</td>
-                </tr>
-                <tr data-parecer="risco_moderado" data-data="2024-05-10" data-texto="Rua C, 3 Ana">
-                    <td>10/05/2024</td><td>Rua C, 3</td>
-                    <td><span class="badge b-media">Risco moderado</span></td><td>Ana</td>
-                </tr>
-                <tr data-parecer="sem_risco" data-data="2024-05-08" data-texto="Rua D, 4 Carlos">
-                    <td>08/05/2024</td><td>Rua D, 4</td>
-                    <td><span class="badge b-ativa">Sem risco</span></td><td>Carlos</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+   <div class="table-container">
+  <table>
+    <thead><tr><th>Data</th><th>Imóvel</th><th>Parecer</th><th>Técnico</th><th>Ações</th></tr></thead>
+    <tbody id="tabela-vistorias"></tbody>
+  </table>
+</div>
 </div>
       <!-- =================================================== -->
       <!-- 3.8 TELA: OCORRÊNCIAS (F9)                          -->
       <!-- =================================================== -->
       <div id="ocorrencias" class="page">
         <div id="form-ocorrencia" class="inline-form">
-          <h3 style="margin-bottom:15px;color:var(--azul);">Registrar Ocorrência</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Data e Hora</label><input type="datetime-local"></div>
-            <div class="form-group"><label>Tipo de Evento</label><select><option>Deslizamento planar</option><option>Inundação</option><option>Enxurrada</option></select></div>
-            <div class="form-group"><label>Origem</label><select><option>Telefone 199</option><option>Presencial</option><option>Órgão público</option><option>Equipe em campo</option></select></div>
-            <div class="form-group"><label>Urgência</label><select><option>Baixa</option><option>Média</option><option>Alta</option></select></div>
-            <div class="form-group full"><label>Descrição</label><textarea></textarea></div>
-          </div>
-          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-ocorrencia')">Cancelar</button> <button class="btn" onclick="toggleForm('form-ocorrencia')">Salvar</button></div>
-        </div>
+  <h3 style="margin-bottom:15px;color:var(--azul);">Registrar Ocorrência</h3>
+  <div class="form-grid">
+    <div class="form-group"><label>Data e Hora</label><input type="datetime-local" id="ocorrencia-dataHora"></div>
+    <div class="form-group">
+      <label>Tipo de Evento</label>
+      <select id="ocorrencia-tipoEvento">
+        <option>Deslizamento planar</option>
+        <option>Queda ou rolamento de blocos</option>
+        <option>Rastejo</option>
+        <option>Erosão</option>
+        <option>Inundação</option>
+        <option>Enxurrada</option>
+        <option>Corrida de detritos</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Origem</label>
+      <select id="ocorrencia-origem">
+        <option value="">Não informado</option>
+        <option>Telefone 199</option>
+        <option>Presencial</option>
+        <option>Órgão público</option>
+        <option>Equipe em campo</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Urgência</label>
+      <select id="ocorrencia-urgencia">
+        <option>Baixa</option>
+        <option>Média</option>
+        <option>Alta</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Bairro</label>
+      <select id="ocorrencia-bairro"></select>
+    </div>
+    <div class="form-group">
+      <label>Área de Risco (opcional)</label>
+      <select id="ocorrencia-area"><option value="">Nenhuma</option></select>
+    </div>
+    <div class="form-group full">
+      <label>Descrição</label>
+      <textarea id="ocorrencia-descricao"></textarea>
+    </div>
+  </div>
+  <div style="text-align:right;">
+    <button class="btn-out" onclick="toggleForm('form-ocorrencia')">Cancelar</button>
+    <button class="btn" onclick="salvarOcorrencia()">Salvar</button>
+  </div>
+</div>
         
       <!-- Filtros de Ocorrências -->
 <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
@@ -529,11 +567,11 @@ body.logado li.gestor-only{display:list-item;}
         <div class="form-group" style="flex:1;min-width:150px;margin:0;">
             <label for="filtro-status-ocorrencia">Status</label>
             <select id="filtro-status-ocorrencia" onchange="aplicarFiltrosOcorrencia()">
-                <option value="aberta" selected>Aberta</option>
-                <option value="em_atendimento">Em atendimento</option>
-                <option value="encerrada">Encerrada</option>
-                <option value="">Todas</option>
-            </select>
+    <option value="">Todas</option>
+    <option value="aberta">Aberta</option>
+    <option value="em_atendimento">Em atendimento</option>
+    <option value="encerrada">Encerrada</option>
+</select>
         </div>
 
         <!-- Select de Urgência (legendado) -->
@@ -569,22 +607,36 @@ body.logado li.gestor-only{display:list-item;}
       <!-- =================================================== -->
       <div id="abrigos" class="page">
         <div id="form-abrigo" class="inline-form">
-          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Abrigo</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Nome</label><input type="text"></div>
-            <div class="form-group"><label>Tipo</label><select><option>Escola</option><option>Ginásio</option><option>Igreja</option><option>Centro comunitário</option><option>Outro</option></select></div>
-            <div class="form-group"><label>Bairro</label><select><option>Bairro A</option></select></div>
-            <div class="form-group"><label>Capacidade</label><input type="number" min="1"></div>
-          </div>
-          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-abrigo')">Cancelar</button> <button class="btn" onclick="toggleForm('form-abrigo')">Salvar</button></div>
-        </div>
+  <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Abrigo</h3>
+  <div class="form-grid">
+    <div class="form-group"><label>Nome</label><input type="text" id="abrigo-nome"></div>
+    <div class="form-group">
+      <label>Tipo</label>
+      <select id="abrigo-tipo">
+        <option>Escola</option>
+        <option>Ginásio</option>
+        <option>Igreja</option>
+        <option>Centro comunitário</option>
+        <option>Outro</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Bairro</label><select id="abrigo-bairro"></select></div>
+    <div class="form-group"><label>Capacidade</label><input type="number" id="abrigo-capacidade" min="1"></div>
+    <div class="form-group"><label>Nome do Responsável</label><input type="text" id="abrigo-nomeResponsavel"></div>
+    <div class="form-group"><label>Telefone do Responsável</label><input type="text" id="abrigo-telResponsavel" placeholder="(28) 00000-0000"></div>
+  </div>
+  <div style="text-align:right;">
+    <button class="btn-out" onclick="toggleForm('form-abrigo')">Cancelar</button>
+    <button class="btn" onclick="salvarAbrigo()">Salvar</button>
+  </div>
+</div>
         <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
     <div style="display:flex;gap:15px;align-items:flex-end;">
         <div class="form-group" style="flex:1;margin:0;">
             <label>Buscar por nome, bairro ou tipo</label>
-            <input type="text" placeholder="Digite para filtrar...">
+            <input type="text" id="busca-abrigo" placeholder="Digite para filtrar..." oninput="aplicarFiltroAbrigo()">
         </div>
-        <button class="btn">Buscar</button>
+        <button class="btn-out" onclick="limparFiltroAbrigo()">Limpar</button>
     </div>
 </div>
         <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
@@ -594,8 +646,8 @@ body.logado li.gestor-only{display:list-item;}
         
         <div class="table-container">
           <table>
-            <thead><tr><th>Nome</th><th>Tipo</th><th>Capacidade</th><th>Vagas</th></tr></thead>
-            <tbody><tr><td>Escola X</td><td>Escola</td><td>100</td><td>60</td></tr></tbody>
+            <thead><tr><th>Nome</th><th>Tipo</th><th>Capacidade</th><th>Vagas</th><th>Ações</th></tr></thead>
+            <tbody id="tabela-abrigos"></tbody>
           </table>
         </div>
       </div>
@@ -605,29 +657,38 @@ body.logado li.gestor-only{display:list-item;}
       <!-- =================================================== -->
       <div id="bairros" class="page">
         <div id="form-bairro" class="inline-form">
-          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Localidade</h3>
-          <div class="form-grid">
-            <div class="form-group"><label>Nome</label><input type="text"></div>
-            <div class="form-group"><label>Distrito</label><input type="text"></div>
-            <div class="form-group"><label>Zona</label><select><option>Urbana</option><option>Rural</option></select></div>
-          </div>
-          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-bairro')">Cancelar</button> <button class="btn" onclick="toggleForm('form-bairro')">Salvar</button></div>
-        </div>
-        <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+  <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Localidade</h3>
+  <div class="form-grid">
+    <div class="form-group"><label>Nome</label><input type="text" id="bairro-nome"></div>
+    <div class="form-group"><label>Distrito</label><input type="text" id="bairro-distrito"></div>
+    <div class="form-group">
+      <label>Zona</label>
+      <select id="bairro-zona">
+        <option>Urbana</option>
+        <option>Rural</option>
+      </select>
+    </div>
+  </div>
+  <div style="text-align:right;">
+    <button class="btn-out" onclick="toggleForm('form-bairro')">Cancelar</button>
+    <button class="btn" onclick="salvarBairro()">Salvar</button>
+  </div>
+</div>
+       <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
     <div style="display:flex;gap:15px;align-items:flex-end;">
         <div class="form-group" style="flex:1;margin:0;">
             <label>Buscar por nome ou distrito</label>
-            <input type="text" placeholder="Digite para filtrar...">
+            <input type="text" id="busca-bairro" placeholder="Digite para filtrar..." oninput="aplicarFiltroBairro()">
         </div>
-        <button class="btn">Buscar</button>
+        <button class="btn-out" onclick="limparFiltroBairro()">Limpar</button>
     </div>
 </div>
         <div style="margin-bottom:20px;"><button class="btn" onclick="toggleForm('form-bairro')">+ Nova localidade</button></div>
         
         <div class="table-container">
           <table>
-            <thead><tr><th>Nome</th><th>Distrito</th><th>Zona</th></tr></thead>
-            <tbody><tr><td>Bairro A</td><td>Sede</td><td>Urbana</td></tr></tbody>
+            <thead><tr><th>Nome</th><th>Distrito</th><th>Zona</th><th>Ações</th></tr></thead>
+            <tbody id="tabela-bairros"></tbody>
           </table>
         </div>
       </div>
@@ -637,6 +698,40 @@ body.logado li.gestor-only{display:list-item;}
       <!-- =================================================== -->
       <div id="usuarios" class="page">
         <div id="form-usuario" class="inline-form">
+  <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Usuário</h3>
+  <div class="form-grid">
+    <div class="form-group full"><label>Nome Completo</label><input type="text" id="usuario-nome" required></div>
+
+    <div class="form-group"><label>CPF</label><input type="text" id="usuario-cpf" placeholder="000.000.000-00" required></div>
+    <div class="form-group"><label>Matrícula</label><input type="text" id="usuario-matricula" required></div>
+
+    <div class="form-group"><label>E-mail</label><input type="email" id="usuario-email" required></div>
+    <div class="form-group"><label>Celular</label><input type="tel" id="usuario-telefone" placeholder="(28) 00000-0000" required></div>
+
+    <div class="form-group">
+      <label>Perfil</label>
+      <select id="usuario-perfil">
+        <option value="agente">Agente</option>
+        <option value="tecnico">Técnico vistoriador</option>
+        <option value="gestor">Gestor</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Senha Inicial</label><input type="password" id="usuario-senha" placeholder="Mínimo 8 caracteres"></div>
+
+    <!-- Endereço -->
+    <div class="form-group full" style="margin-top: 10px; border-top: 1px solid var(--borda); padding-top: 15px;">
+      <label style="color: var(--laranja);">Endereço Residencial</label>
+    </div>
+    <div class="form-group full"><label>Logradouro (Rua/Avenida)</label><input type="text" id="usuario-logradouro" placeholder="Ex: Rua das Flores" required></div>
+    <div class="form-group"><label>Número</label><input type="text" id="usuario-numero" placeholder="Ex: 123" required></div>
+    <div class="form-group"><label>CEP</label><input type="text" id="usuario-cep" placeholder="00000000" required></div>
+    <div class="form-group full"><label>Bairro</label><select id="usuario-bairro" required></select></div>
+  </div>
+  <div style="text-align:right;">
+    <button class="btn-out" onclick="toggleForm('form-usuario')">Cancelar</button>
+    <button class="btn" onclick="salvarUsuario()">Salvar</button>
+  </div>
+</div>
           <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Usuário</h3>
               <div class="form-grid">
       <div class="form-group full"><label>Nome Completo</label><input type="text" required></div>
@@ -740,7 +835,194 @@ async function entrar(){
   carregarTabelaAreas();
   carregarTabelaImoveis();
   carregarTabelaFamilias();
+  carregarTabelaVistorias();
+  carregarTabelaOcorrencias();
+  carregarTabelaAbrigos();
+  carregarTabelaBairros();
 }
+// ============================================================
+// FILTROS DE OCORRÊNCIAS
+// ============================================================
+function aplicarFiltrosOcorrencia() {
+  const statusFiltro = document.getElementById('filtro-status-ocorrencia')?.value || '';
+  const urgenciaFiltro = document.getElementById('filtro-urgencia-ocorrencia')?.value || '';
+
+  const tbody = document.querySelector('#ocorrencias table tbody');
+  if (!tbody) return;
+
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
+
+  linhas.forEach(tr => {
+    const texto = tr.textContent.toLowerCase();
+
+    let statusLinha = '';
+    if (texto.includes('em atendimento')) statusLinha = 'em_atendimento';
+    else if (texto.includes('encerrada')) statusLinha = 'encerrada';
+    else if (texto.includes('aberta')) statusLinha = 'aberta';
+
+    let urgenciaLinha = '';
+    if (texto.includes('alta')) urgenciaLinha = 'alta';
+    else if (texto.includes('média') || texto.includes('media')) urgenciaLinha = 'media';
+    else if (texto.includes('baixa')) urgenciaLinha = 'baixa';
+
+    const combinaStatus = (statusFiltro === '' || statusLinha === statusFiltro);
+    const combinaUrgencia = (urgenciaFiltro === '' || urgenciaLinha === urgenciaFiltro);
+
+    tr.style.display = (combinaStatus && combinaUrgencia) ? '' : 'none';
+  });
+}
+
+function limparFiltrosOcorrencia() {
+  const el1 = document.getElementById('filtro-status-ocorrencia');
+  const el2 = document.getElementById('filtro-urgencia-ocorrencia');
+  if (el1) el1.value = '';
+  if (el2) el2.value = '';
+  aplicarFiltrosOcorrencia();
+}
+// ============================================================
+// SALVAR ABRIGO (CREATE)
+// ============================================================
+async function salvarAbrigo() {
+  const nome             = getVal('abrigo-nome');
+  const tipo             = getVal('abrigo-tipo');
+  const bairro           = getVal('abrigo-bairro');
+  const capacidade       = getVal('abrigo-capacidade');
+  const nomeResponsavel  = getVal('abrigo-nomeResponsavel');
+  const telResponsavel   = getVal('abrigo-telResponsavel');
+
+  if (!nome || !tipo || !bairro || !capacidade || !nomeResponsavel || !telResponsavel) {
+    toast('Preencha todos os campos.', 'aviso');
+    return;
+}
+if (!/^\d+$/.test(String(bairro))) {
+    toast('Selecione um bairro válido.', 'erro');
+    return;
+}
+
+  const resp = await apiFetch('api/abrigos.php', {
+    method: 'POST',
+    body: { nome, tipo, bairro, capacidade, nomeResponsavel, telResponsavel }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Abrigo cadastrado com sucesso!', 'sucesso');
+  limparForm('abrigo-');
+  toggleForm('form-abrigo');
+  carregarTabelaAbrigos();
+}
+
+// ============================================================
+// EXCLUIR ABRIGO (DELETE = soft delete)
+// ============================================================
+async function excluirAbrigo(id, nome) {
+  if (!confirmar(`Inativar o abrigo "${nome}"?`)) return;
+
+  const resp = await apiFetch(`api/abrigos.php?id=${id}`, { method: 'DELETE' });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao inativar.', 'erro');
+    return;
+  }
+
+  toast('Abrigo inativado com sucesso!', 'sucesso');
+  carregarTabelaAbrigos();
+}
+
+// ============================================================
+// CARREGAR TABELA DE ABRIGOS (READ)
+// ============================================================
+async function carregarTabelaAbrigos() {
+  const resp = await apiFetch('api/abrigos.php');
+  if (!resp.ok) return;
+
+  const tbody = document.querySelector('#abrigos table tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+
+  resp.data.forEach(a => {
+    const tipoLabel = {
+      'escola': 'Escola',
+      'ginasio': 'Ginásio',
+      'igreja': 'Igreja',
+      'centro_comunitario': 'Centro comunitário',
+      'outro': 'Outro'
+    }[a.tipo] || a.tipo;
+
+    const tr = document.createElement('tr');
+
+    const td1 = document.createElement('td'); td1.textContent = a.nome; tr.appendChild(td1);
+    const td2 = document.createElement('td'); td2.textContent = tipoLabel; tr.appendChild(td2);
+    const td3 = document.createElement('td'); td3.textContent = a.capacidade; tr.appendChild(td3);
+
+    const td4 = document.createElement('td');
+    td4.textContent = a.ativo == 1 ? '—' : 'Inativo'; // vagas não são calculadas aqui
+    tr.appendChild(td4);
+
+    const td5 = document.createElement('td');
+    if (Number(a.ativo) === 1) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-out';
+      btn.style.cssText = 'padding:4px 10px;font-size:12px;';
+      btn.textContent = 'Inativar';
+      btn.onclick = function() { excluirAbrigo(a.idabrigo, a.nome); };
+      td5.appendChild(btn);
+    } else {
+      const badge = document.createElement('span');
+      badge.className = 'badge b-alta';
+      badge.textContent = 'Inativo';
+      td5.appendChild(badge);
+    }
+    tr.appendChild(td5);
+
+    tbody.appendChild(tr);
+  });
+}
+// ============================================================
+// FILTRO DE ABRIGOS
+// ============================================================
+function aplicarFiltroAbrigo() {
+  const termo = (document.getElementById('busca-abrigo')?.value || '').toLowerCase().trim();
+  const tbody = document.getElementById('tabela-abrigos');
+  if (!tbody) return;
+
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
+  linhas.forEach(tr => {
+    const texto = tr.textContent.toLowerCase();
+    tr.style.display = (termo === '' || texto.includes(termo)) ? '' : 'none';
+  });
+}
+
+function limparFiltroAbrigo() {
+  const el = document.getElementById('busca-abrigo');
+  if (el) el.value = '';
+  aplicarFiltroAbrigo();
+}
+// ============================================================
+// FILTRO DE ABRIGOS
+// ============================================================
+function aplicarFiltroAbrigo() {
+  const termo = (document.getElementById('busca-abrigo')?.value || '').toLowerCase().trim();
+  const tbody = document.getElementById('tabela-abrigos');
+  if (!tbody) return;
+
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
+  linhas.forEach(tr => {
+    const texto = tr.textContent.toLowerCase();
+    tr.style.display = (termo === '' || texto.includes(termo)) ? '' : 'none';
+  });
+}
+
+function limparFiltroAbrigo() {
+  const el = document.getElementById('busca-abrigo');
+  if (el) el.value = '';
+  aplicarFiltroAbrigo();
+}
+
 
 /* ========================================================= */
 /* 4.2 FUNÇÃO DE LOGOUT (SAIR)                               */
@@ -806,46 +1088,67 @@ function toggleForm(id){
 // FILTRO E ORDENAÇÃO DE VISTORIAS (com <select>)
 // =========================================================
 function aplicarFiltrosVistoria() {
-    var termo = document.getElementById('busca-vistoria').value.toLowerCase();
-    var parecerFiltro = document.getElementById('filtro-parecer').value;
-    var ordem = document.getElementById('ordem-vistoria').value;
-    var linhas = Array.from(document.querySelectorAll('#tabela-vistorias tr'));
+  const termo = (document.getElementById('busca-vistoria')?.value || '').toLowerCase().trim();
+  const parecerFiltro = document.getElementById('filtro-parecer')?.value || '';
+  const ordem = document.getElementById('ordem-vistoria')?.value || 'data_desc';
 
-    // 1. Filtrar
-    linhas.forEach(function(linha) {
-        var texto = linha.getAttribute('data-texto').toLowerCase();
-        var parecer = linha.getAttribute('data-parecer');
-        var mostra = true;
+  const tbody = document.getElementById('tabela-vistorias');
+  if (!tbody) return;
 
-        if (termo && texto.indexOf(termo) === -1) mostra = false;
-        if (parecerFiltro && parecer !== parecerFiltro) mostra = false;
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
 
-        linha.style.display = mostra ? '' : 'none';
-    });
+  // Função auxiliar: pega texto da linha
+  const textoLinha = (tr) => tr.textContent.toLowerCase();
 
-    // 2. Ordenar
-    var prioridadeRisco = { 'risco_iminente': 1, 'risco_moderado': 2, 'sem_risco': 3 };
+  // Função auxiliar: pega parecer da linha (pelo badge)
+  const parecerLinha = (tr) => {
+    const t = tr.textContent.toLowerCase();
+    if (t.includes('risco iminente')) return 'risco_iminente';
+    if (t.includes('risco moderado')) return 'risco_moderado';
+    if (t.includes('sem risco')) return 'sem_risco';
+    return '';
+  };
 
-    linhas.sort(function(a, b) {
-        var dataA = a.getAttribute('data-data');
-        var dataB = b.getAttribute('data-data');
+  // Função auxiliar: pega data da linha (formato dd/mm/yyyy → yyyy-mm-dd)
+  const dataLinha = (tr) => {
+    const primeiraCelula = tr.querySelector('td');
+    if (!primeiraCelula) return '';
+    const texto = primeiraCelula.textContent.trim(); // "04/12/2026"
+    const partes = texto.split('/');
+    if (partes.length === 3) return `${partes[2]}-${partes[1]}-${partes[0]}`;
+    return texto;
+  };
 
-        if (ordem === 'data_desc') {
-            return dataB.localeCompare(dataA);
-        } else if (ordem === 'data_asc') {
-            return dataA.localeCompare(dataB);
-        } else if (ordem === 'risco') {
-            var pa = prioridadeRisco[a.getAttribute('data-parecer')] || 99;
-            var pb = prioridadeRisco[b.getAttribute('data-parecer')] || 99;
-            if (pa !== pb) return pa - pb;
-            return dataB.localeCompare(dataA);
-        }
-        return 0;
-    });
+  // 1. Filtrar
+  linhas.forEach(tr => {
+    const texto = textoLinha(tr);
+    const parecer = parecerLinha(tr);
 
-    // 3. Reinserir na tabela
-    var tabela = document.getElementById('tabela-vistorias');
-    linhas.forEach(function(linha) { tabela.appendChild(linha); });
+    const combinaTexto = (termo === '' || texto.includes(termo));
+    const combinaParecer = (parecerFiltro === '' || parecer === parecerFiltro);
+
+    tr.style.display = (combinaTexto && combinaParecer) ? '' : 'none';
+  });
+
+  // 2. Ordenar
+  const prioridadeRisco = { 'risco_iminente': 1, 'risco_moderado': 2, 'sem_risco': 3 };
+
+  linhas.sort((a, b) => {
+    if (ordem === 'data_desc') {
+      return dataLinha(b).localeCompare(dataLinha(a));
+    } else if (ordem === 'data_asc') {
+      return dataLinha(a).localeCompare(dataLinha(b));
+    } else if (ordem === 'risco') {
+      const pa = prioridadeRisco[parecerLinha(a)] || 99;
+      const pb = prioridadeRisco[parecerLinha(b)] || 99;
+      if (pa !== pb) return pa - pb;
+      return dataLinha(b).localeCompare(dataLinha(a));
+    }
+    return 0;
+  });
+
+  // 3. Reinserir na tabela
+  linhas.forEach(tr => tbody.appendChild(tr));
 }
 
 function limparFiltrosVistoria() {
@@ -995,6 +1298,16 @@ async function carregarLookups() {
   }));
   popularSelect('familia-imovel', imoveis, 'id', 'rotulo');
   popularSelect('vistoria-imovel', imoveis, 'id', 'rotulo');
+
+  // Ocorrências (para o select de Vistorias)
+  //const respOc = await apiFetch('api/ocorrencias.php');
+  //if (respOc.ok) {
+  //  const ocorrencias = respOc.data.map(o => ({
+  //    id: o.idocorrencia,
+  //rotulo: `#${o.idocorrencia} - ${o.tipoEvento} (${o.dataHora || ''})`
+  //}));
+  //popularSelect('vistoria-ocorrencia', ocorrencias, 'id', 'rotulo', 'Nenhuma');
+  //}
 
   // Tipologias (multi-select)
   const selTipo = document.getElementById('area-tipologias');
@@ -1292,6 +1605,297 @@ async function carregarTabelaFamilias() {
   });
 }
 // ============================================================
+// SALVAR VISTORIA (CREATE)
+// ============================================================
+async function salvarVistoria() {
+  const imovel     = getVal('vistoria-imovel');
+  const data       = getVal('vistoria-data');
+  const motivo     = getVal('vistoria-motivo');
+  const parecer    = getVal('vistoria-parecer');
+  const ocorrencia = getVal('vistoria-ocorrencia');
+  const sinais     = getMultiSelect('vistoria-sinais');
+  const observacoes = getVal('vistoria-observacoes');
+
+  if (!imovel || !data || !motivo || !parecer) {
+    toast('Preencha todos os campos obrigatórios.', 'aviso');
+    return;
+  }
+
+  if (motivo === 'Ocorrência' && !ocorrencia) {
+    toast('Informe a ocorrência vinculada.', 'aviso');
+    return;
+  }
+
+  if (parecer === 'Risco iminente' && !observacoes) {
+    toast('Observações são obrigatórias para risco iminente.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch('api/vistorias.php', {
+    method: 'POST',
+    body: {
+      imovel, data, motivo, nivelRisco: parecer,
+      ocorrencia: ocorrencia || null,
+      sinais,
+      observacoes
+    }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Vistoria cadastrada com sucesso!', 'sucesso');
+  limparForm('vistoria-');
+  toggleForm('form-vistoria');
+  carregarTabelaVistorias();
+}
+
+// ============================================================
+// EXCLUIR VISTORIA (DELETE = soft delete)
+// ============================================================
+async function excluirVistoria(id, descricao) {
+  if (!confirmar(`Inativar a vistoria "${descricao}"?`)) return;
+
+  const resp = await apiFetch(`api/vistorias.php?id=${id}`, { method: 'DELETE' });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao inativar.', 'erro');
+    return;
+  }
+
+  toast('Vistoria inativada com sucesso!', 'sucesso');
+  carregarTabelaVistorias();
+}
+
+// ============================================================
+// CARREGAR TABELA DE VISTORIAS (READ)
+// ============================================================
+async function carregarTabelaVistorias() {
+  const resp = await apiFetch('api/vistorias.php');
+  if (!resp.ok) return;
+
+  const tbody = document.getElementById('tabela-vistorias');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+
+  resp.data.forEach(v => {
+    const parecerLabel = {
+      'sem_risco': 'Sem risco',
+      'risco_moderado': 'Risco moderado',
+      'risco_iminente': 'Risco iminente'
+    }[v.nivelRisco] || v.nivelRisco;
+
+    const parecerClasse = {
+      'sem_risco': 'b-ativa',
+      'risco_moderado': 'b-media',
+      'risco_iminente': 'b-alta'
+    }[v.nivelRisco] || '';
+
+    const endereco = `${v.logradouro}, ${v.numero}`;
+    const dataBR = v.data ? v.data.split('-').reverse().join('/') : '';
+
+    const tr = document.createElement('tr');
+
+    const td1 = document.createElement('td');
+    td1.textContent = dataBR;
+    tr.appendChild(td1);
+
+    const td2 = document.createElement('td');
+    td2.textContent = endereco;
+    tr.appendChild(td2);
+
+    const td3 = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = `badge ${parecerClasse}`;
+    badge.textContent = parecerLabel;
+    td3.appendChild(badge);
+    tr.appendChild(td3);
+
+    const td4 = document.createElement('td');
+    td4.textContent = v.tecnico_nome;
+    tr.appendChild(td4);
+
+    const td5 = document.createElement('td');
+    if (Number(v.ativo) === 1) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-out';
+      btn.style.cssText = 'padding:4px 10px;font-size:12px;';
+      btn.textContent = 'Inativar';
+      btn.onclick = function() { excluirVistoria(v.idvistoria, endereco + ' - ' + dataBR); };
+      td5.appendChild(btn);
+    } else {
+      const badgeInativo = document.createElement('span');
+      badgeInativo.className = 'badge b-alta';
+      badgeInativo.textContent = 'Inativa';
+      td5.appendChild(badgeInativo);
+    }
+    tr.appendChild(td5);
+
+    tbody.appendChild(tr);
+  });
+}
+// ============================================================
+// SALVAR OCORRÊNCIA (CREATE)
+// ============================================================
+async function salvarOcorrencia() {
+  const dataHora   = getVal('ocorrencia-dataHora');
+  const tipoEvento = getVal('ocorrencia-tipoEvento');
+  const origem     = getVal('ocorrencia-origem');
+  const urgencia   = getVal('ocorrencia-urgencia');
+  const bairro     = getVal('ocorrencia-bairro');
+  const area       = getVal('ocorrencia-area');
+  const descricao  = getVal('ocorrencia-descricao');
+
+  if (!dataHora || !tipoEvento || !urgencia || !bairro) {
+    toast('Preencha todos os campos obrigatórios.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch('api/ocorrencias.php', {
+    method: 'POST',
+    body: { dataHora, tipoEvento, origem, urgencia, bairro, area, descricao }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Ocorrência registrada com sucesso!', 'sucesso');
+  limparForm('ocorrencia-');
+  toggleForm('form-ocorrencia');
+  carregarTabelaOcorrencias();
+}
+
+// ============================================================
+// ENCERRAR OCORRÊNCIA (DELETE = status encerrada)
+// ============================================================
+async function encerrarOcorrencia(id, descricao) {
+  if (!confirmar(`Encerrar a ocorrência "${descricao}"?`)) return;
+
+  const resp = await apiFetch(`api/ocorrencias.php?id=${id}`, { method: 'DELETE' });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao encerrar.', 'erro');
+    return;
+  }
+
+  toast('Ocorrência encerrada com sucesso!', 'sucesso');
+  carregarTabelaOcorrencias();
+}
+
+// ============================================================
+// CARREGAR TABELA DE OCORRÊNCIAS (READ)
+// ============================================================
+async function carregarTabelaOcorrencias() {
+  const resp = await apiFetch('api/ocorrencias.php');
+  if (!resp.ok) return;
+
+  const tbody = document.querySelector('#ocorrencias table tbody');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+
+  resp.data.forEach(o => {
+    const urgenciaLabel = { 'baixa': 'Baixa', 'media': 'Média', 'alta': 'Alta' }[o.urgencia] || o.urgencia;
+    const urgenciaClasse = { 'baixa': 'b-ativa', 'media': 'b-media', 'alta': 'b-alta' }[o.urgencia] || '';
+
+    const statusLabel = {
+      'aberta': 'Aberta',
+      'em_atendimento': 'Em atendimento',
+      'encerrada': 'Encerrada'
+    }[o.status] || o.status;
+
+    const tipoLabel = {
+      'deslizamento_planar': 'Deslizamento',
+      'queda_rolamento_blocos': 'Queda de blocos',
+      'rastejo': 'Rastejo',
+      'erosao': 'Erosão',
+      'inundacao': 'Inundação',
+      'enxurrada': 'Enxurrada',
+      'corrida_detritos': 'Corrida de detritos'
+    }[o.tipoEvento] || o.tipoEvento;
+
+    const dataHora = o.dataHora ? o.dataHora.replace(' ', ' · ').substring(0, 16) : '';
+
+    const tr = document.createElement('tr');
+
+    const td1 = document.createElement('td'); td1.textContent = dataHora; tr.appendChild(td1);
+    const td2 = document.createElement('td'); td2.textContent = tipoLabel; tr.appendChild(td2);
+
+    const td3 = document.createElement('td');
+    const badgeUrg = document.createElement('span');
+    badgeUrg.className = `badge ${urgenciaClasse}`;
+    badgeUrg.textContent = urgenciaLabel;
+    td3.appendChild(badgeUrg);
+    tr.appendChild(td3);
+
+    const td4 = document.createElement('td'); td4.textContent = statusLabel; tr.appendChild(td4);
+
+    const td5 = document.createElement('td');
+    if (o.status !== 'encerrada') {
+      const btn = document.createElement('button');
+      btn.className = 'btn-out';
+      btn.style.cssText = 'padding:4px 10px;font-size:12px;';
+      btn.textContent = 'Encerrar';
+      btn.onclick = function() { encerrarOcorrencia(o.idocorrencia, tipoLabel + ' - ' + dataHora); };
+      td5.appendChild(btn);
+    } else {
+      const badge = document.createElement('span');
+      badge.className = 'badge b-ativa';
+      badge.textContent = 'Encerrada';
+      td5.appendChild(badge);
+    }
+    tr.appendChild(td5);
+
+    tbody.appendChild(tr);
+  });
+}
+// ============================================================
+// FILTROS DE OCORRÊNCIAS
+// ============================================================
+function aplicarFiltrosOcorrencia() {
+  const statusFiltro = document.getElementById('filtro-status-ocorrencia')?.value || '';
+  const urgenciaFiltro = document.getElementById('filtro-urgencia-ocorrencia')?.value || '';
+
+  const tbody = document.querySelector('tabela-abrigos');
+  if (!tbody) return;
+
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
+
+  linhas.forEach(tr => {
+    const texto = tr.textContent.toLowerCase();
+
+    // Status: verifica pelo texto da 4ª coluna
+    let statusLinha = '';
+    if (texto.includes('em atendimento')) statusLinha = 'em_atendimento';
+    else if (texto.includes('encerrada')) statusLinha = 'encerrada';
+    else if (texto.includes('aberta')) statusLinha = 'aberta';
+
+    // Urgência: verifica pelo badge da 3ª coluna
+    let urgenciaLinha = '';
+    if (texto.includes('alta')) urgenciaLinha = 'alta';
+    else if (texto.includes('média') || texto.includes('media')) urgenciaLinha = 'media';
+    else if (texto.includes('baixa')) urgenciaLinha = 'baixa';
+
+    const combinaStatus = (statusFiltro === '' || statusLinha === statusFiltro);
+    const combinaUrgencia = (urgenciaFiltro === '' || urgenciaLinha === urgenciaFiltro);
+
+    tr.style.display = (combinaStatus && combinaUrgencia) ? '' : 'none';
+  });
+}
+
+function limparFiltrosOcorrencia() {
+  const el1 = document.getElementById('filtro-status-ocorrencia');
+  const el2 = document.getElementById('filtro-urgencia-ocorrencia');
+  if (el1) el1.value = '';
+  if (el2) el2.value = '';
+  aplicarFiltrosOcorrencia();
+}
+// ============================================================
 // VERIFICAÇÃO DE SESSÃO AO CARREGAR
 // ============================================================
 (async function verificarSessao() {
@@ -1311,11 +1915,137 @@ async function carregarTabelaFamilias() {
         carregarTabelaAreas();
         carregarTabelaImoveis();
         carregarTabelaFamilias();
+        carregarTabelaVistorias();
+        carregarTabelaOcorrencias();
+             carregarTabelaAbrigos();
+        carregarTabelaBairros();
     }
   } catch (e) {
     // Sem sessão — mantém a tela de login
   }
 })();
+
+// ============================================================
+// FILTRO DE ABRIGOS
+// ============================================================
+function aplicarFiltroAbrigo() {
+  const termo = (document.getElementById('busca-abrigo')?.value || '').toLowerCase().trim();
+  const tbody = document.querySelector('#abrigos table tbody');
+  if (!tbody) return;
+
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
+  linhas.forEach(tr => {
+    const texto = tr.textContent.toLowerCase();
+    tr.style.display = (termo === '' || texto.includes(termo)) ? '' : 'none';
+  });
+}
+
+function limparFiltroAbrigo() {
+  const el = document.getElementById('busca-abrigo');
+  if (el) el.value = '';
+  aplicarFiltroAbrigo();
+}
+// ============================================================
+// SALVAR BAIRRO (CREATE)
+// ============================================================
+async function salvarBairro() {
+  const nome     = getVal('bairro-nome');
+  const distrito = getVal('bairro-distrito');
+  const zona     = getVal('bairro-zona');
+
+  if (!nome || !distrito || !zona) {
+    toast('Preencha todos os campos.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch('api/bairros.php', {
+    method: 'POST',
+    body: { nome, distrito, zona }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Bairro cadastrado com sucesso!', 'sucesso');
+  limparForm('bairro-');
+  toggleForm('form-bairro');
+  carregarTabelaBairros();
+  carregarLookups();
+}
+
+// ============================================================
+// EXCLUIR BAIRRO (DELETE)
+// ============================================================
+async function excluirBairro(id, nome) {
+  if (!confirmar(`Excluir o bairro "${nome}"?`)) return;
+
+  const resp = await apiFetch(`api/bairros.php?id=${id}`, { method: 'DELETE' });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao excluir.', 'erro');
+    return;
+  }
+
+  toast('Bairro excluído com sucesso!', 'sucesso');
+  carregarTabelaBairros();
+}
+
+// ============================================================
+// CARREGAR TABELA DE BAIRROS (READ)
+// ============================================================
+async function carregarTabelaBairros() {
+  const resp = await apiFetch('api/bairros.php');
+  if (!resp.ok) return;
+
+  const tbody = document.getElementById('tabela-bairros');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+
+  resp.data.forEach(b => {
+    const zonaLabel = { 'urbana': 'Urbana', 'rural': 'Rural' }[b.zona] || b.zona;
+
+    const tr = document.createElement('tr');
+
+    const td1 = document.createElement('td'); td1.textContent = b.nome; tr.appendChild(td1);
+    const td2 = document.createElement('td'); td2.textContent = b.distrito; tr.appendChild(td2);
+    const td3 = document.createElement('td'); td3.textContent = zonaLabel; tr.appendChild(td3);
+
+    const td4 = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.className = 'btn-out';
+    btn.style.cssText = 'padding:4px 10px;font-size:12px;';
+    btn.textContent = 'Excluir';
+    btn.onclick = function() { excluirBairro(b.idbairro, b.nome); };
+    td4.appendChild(btn);
+    tr.appendChild(td4);
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+// FILTRO DE BAIRROS
+// ============================================================
+function aplicarFiltroBairro() {
+  const termo = (document.getElementById('busca-bairro')?.value || '').toLowerCase().trim();
+  const tbody = document.getElementById('tabela-bairros');
+  if (!tbody) return;
+
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
+  linhas.forEach(tr => {
+    const texto = tr.textContent.toLowerCase();
+    tr.style.display = (termo === '' || texto.includes(termo)) ? '' : 'none';
+  });
+}
+
+function limparFiltroBairro() {
+  const el = document.getElementById('busca-bairro');
+  if (el) el.value = '';
+  aplicarFiltroBairro();
+}
 </script>
 </body>
 </html>
