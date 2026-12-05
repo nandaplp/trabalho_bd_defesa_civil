@@ -5,7 +5,7 @@
  *
  * GET    ?id=X      -> retorna 1 área (com tipologias)
  * GET               -> retorna lista de áreas
- * POST              -> cria nova área (transação: areaRisco + areaTipologia)
+ * POST              -> cria nova área (transação: areaRisco + areatipologia)
  * PUT    ?id=X      -> atualiza área
  * DELETE ?id=X      -> inativa área (soft delete)
  */
@@ -38,14 +38,14 @@ if ($metodo === 'GET') {
         $area = $stmt->fetch();
         if (!$area) jsonErr('Nao encontrado', 'Area de risco nao existe.', 404);
 
-        $stmt2 = $pdo->prepare("SELECT tipologia FROM areaTipologia WHERE areaRisco_idareaRisco = ?");
+        $stmt2 = $pdo->prepare("SELECT tipologia FROM areatipologia WHERE areaRisco_idareaRisco = ?");
         $stmt2->execute([$id]);
         $area['tipologias'] = $stmt2->fetchAll(PDO::FETCH_COLUMN);
 
         jsonOk($area, 'Area encontrada.');
     }
 
-        $stmt = $pdo->query(
+    $stmt = $pdo->query(
         "SELECT a.idareaRisco, a.codigo, a.descricao, a.grau,
                 a.dataMapeamento, a.orgaoMapeamento, a.ativo,
                 a.motivoInativacao,
@@ -60,7 +60,7 @@ if ($metodo === 'GET') {
     $areas = $stmt->fetchAll();
 
     // Buscar tipologias de todas as áreas
-    $stmtT = $pdo->query("SELECT areaRisco_idareaRisco, tipologia FROM areaTipologia");
+    $stmtT = $pdo->query("SELECT areaRisco_idareaRisco, tipologia FROM areatipologia");
     $mapaTip = [];
     foreach ($stmtT->fetchAll() as $row) {
         $mapaTip[$row['areaRisco_idareaRisco']][] = $row['tipologia'];
@@ -96,7 +96,7 @@ if ($metodo === 'POST') {
         jsonErr('Campo obrigatorio', 'Selecione pelo menos um tipo de risco.', 422);
     }
 
-       $grauBD = mapUI2BD('grau', $body['grau']);
+    $grauBD = mapUI2BD('grau', $body['grau']);
 
     $latitude  = isset($body['latitude'])  && $body['latitude']  !== '' ? (float) $body['latitude']  : null;
     $longitude = isset($body['longitude']) && $body['longitude'] !== '' ? (float) $body['longitude'] : null;
@@ -125,7 +125,7 @@ if ($metodo === 'POST') {
         $novoId = (int) $pdo->lastInsertId();
 
         $stmtT = $pdo->prepare(
-            "INSERT INTO areaTipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
+            "INSERT INTO areatipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
         );
         foreach ($tipologias as $tip) {
             $stmtT->execute([mapUI2BD('tipologia', $tip), $novoId]);
@@ -160,7 +160,7 @@ if ($metodo === 'PUT') {
         jsonErr('Campo obrigatorio', 'Selecione pelo menos um tipo de risco.', 422);
     }
 
-       $grauBD = mapUI2BD('grau', $body['grau']);
+    $grauBD = mapUI2BD('grau', $body['grau']);
 
     $latitude  = isset($body['latitude'])  && $body['latitude']  !== '' ? (float) $body['latitude']  : null;
     $longitude = isset($body['longitude']) && $body['longitude'] !== '' ? (float) $body['longitude'] : null;
@@ -187,10 +187,10 @@ if ($metodo === 'PUT') {
             $id,
         ]);
 
-        $pdo->prepare("DELETE FROM areaTipologia WHERE areaRisco_idareaRisco = ?")->execute([$id]);
+        $pdo->prepare("DELETE FROM areatipologia WHERE areaRisco_idareaRisco = ?")->execute([$id]);
 
         $stmtT = $pdo->prepare(
-            "INSERT INTO areaTipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
+            "INSERT INTO areatipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
         );
         foreach ($tipologias as $tip) {
             $stmtT->execute([mapUI2BD('tipologia', $tip), $id]);
