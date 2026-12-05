@@ -45,10 +45,11 @@ if ($metodo === 'GET') {
         jsonOk($area, 'Area encontrada.');
     }
 
-    $stmt = $pdo->query(
+        $stmt = $pdo->query(
         "SELECT a.idareaRisco, a.codigo, a.descricao, a.grau,
                 a.dataMapeamento, a.orgaoMapeamento, a.ativo,
                 a.motivoInativacao,
+                a.latitude, a.longitude,
                 b.idbairro, b.nome AS bairro_nome,
                 u.nome AS tecnico_nome
          FROM areaRisco a
@@ -95,7 +96,10 @@ if ($metodo === 'POST') {
         jsonErr('Campo obrigatorio', 'Selecione pelo menos um tipo de risco.', 422);
     }
 
-    $grauBD = mapUI2BD('grau', $body['grau']);
+       $grauBD = mapUI2BD('grau', $body['grau']);
+
+    $latitude  = isset($body['latitude'])  && $body['latitude']  !== '' ? (float) $body['latitude']  : null;
+    $longitude = isset($body['longitude']) && $body['longitude'] !== '' ? (float) $body['longitude'] : null;
 
     try {
         $pdo->beginTransaction();
@@ -103,8 +107,9 @@ if ($metodo === 'POST') {
         $stmt = $pdo->prepare(
             "INSERT INTO areaRisco
                 (codigo, descricao, grau, dataMapeamento, orgaoMapeamento,
-                 ativo, bairro_idbairro, tecnico_idtecnico)
-             VALUES (?, ?, ?, ?, ?, 1, ?, ?)"
+                 ativo, bairro_idbairro, tecnico_idtecnico,
+                 latitude, longitude)
+             VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)"
         );
         $stmt->execute([
             $body['codigo'],
@@ -114,6 +119,8 @@ if ($metodo === 'POST') {
             $body['orgao'],
             (int) $body['bairro'],
             $usuario['idusuario'],
+            $latitude,
+            $longitude,
         ]);
         $novoId = (int) $pdo->lastInsertId();
 
@@ -153,7 +160,10 @@ if ($metodo === 'PUT') {
         jsonErr('Campo obrigatorio', 'Selecione pelo menos um tipo de risco.', 422);
     }
 
-    $grauBD = mapUI2BD('grau', $body['grau']);
+       $grauBD = mapUI2BD('grau', $body['grau']);
+
+    $latitude  = isset($body['latitude'])  && $body['latitude']  !== '' ? (float) $body['latitude']  : null;
+    $longitude = isset($body['longitude']) && $body['longitude'] !== '' ? (float) $body['longitude'] : null;
 
     try {
         $pdo->beginTransaction();
@@ -161,7 +171,8 @@ if ($metodo === 'PUT') {
         $stmt = $pdo->prepare(
             "UPDATE areaRisco SET
                 codigo = ?, descricao = ?, grau = ?, dataMapeamento = ?,
-                orgaoMapeamento = ?, bairro_idbairro = ?
+                orgaoMapeamento = ?, bairro_idbairro = ?,
+                latitude = ?, longitude = ?
              WHERE idareaRisco = ?"
         );
         $stmt->execute([
@@ -171,6 +182,8 @@ if ($metodo === 'PUT') {
             $body['data'],
             $body['orgao'],
             (int) $body['bairro'],
+            $latitude,
+            $longitude,
             $id,
         ]);
 

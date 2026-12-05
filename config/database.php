@@ -98,7 +98,7 @@ function enumMap(): array
     static $map = null;
     if ($map === null) {
         $map = [
-            'grau' => ['Baixo'=>'baixo','Medio'=>'medio','Alto'=>'alto','Muito alto'=>'muito_alto'],
+            'grau' => ['Baixo'=>'baixo','Médio'=>'médio','Alto'=>'alto','Muito alto'=>'muito_alto'],
             'tipoConstrucao' => ['Alvenaria'=>'alvenaria','Madeira'=>'madeira','Mista'=>'mista','Outro'=>'outro'],
             'uso' => ['Residencial'=>'residencial','Comercial'=>'comercial','Misto'=>'misto'],
             'situacao' => ['Normal'=>'normal','Monitorado'=>'monitorado','Interditado'=>'interditado'],

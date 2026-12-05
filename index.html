@@ -694,95 +694,67 @@ body.logado li.gestor-only{display:list-item;}
       </div>
 
       <!-- =================================================== -->
-      <!-- 3.11 TELA: USUÁRIOS (F2) - Apenas Gestor            -->
-      <!-- =================================================== -->
-      <div id="usuarios" class="page">
-        <div id="form-usuario" class="inline-form">
-  <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Usuário</h3>
-  <div class="form-grid">
-    <div class="form-group full"><label>Nome Completo</label><input type="text" id="usuario-nome" required></div>
+<!-- 3.11 TELA: USUÁRIOS (F2) - Apenas Gestor            -->
+<!-- =================================================== -->
+<div id="usuarios" class="page">
+  <div id="form-usuario" class="inline-form">
+    <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Usuário</h3>
+    <div class="form-grid">
+      <div class="form-group full"><label>Nome Completo</label><input type="text" id="usuario-nome" required></div>
 
-    <div class="form-group"><label>CPF</label><input type="text" id="usuario-cpf" placeholder="000.000.000-00" required></div>
-    <div class="form-group"><label>Matrícula</label><input type="text" id="usuario-matricula" required></div>
+      <div class="form-group"><label>CPF</label><input type="text" id="usuario-cpf" placeholder="000.000.000-00" required></div>
+      <div class="form-group"><label>Matrícula</label><input type="text" id="usuario-matricula" required></div>
 
-    <div class="form-group"><label>E-mail</label><input type="email" id="usuario-email" required></div>
-    <div class="form-group"><label>Celular</label><input type="tel" id="usuario-telefone" placeholder="(28) 00000-0000" required></div>
+      <div class="form-group"><label>E-mail</label><input type="email" id="usuario-email" required></div>
+      <div class="form-group"><label>Celular</label><input type="tel" id="usuario-telefone" placeholder="(28) 00000-0000" required></div>
 
-    <div class="form-group">
-      <label>Perfil</label>
-      <select id="usuario-perfil">
-        <option value="agente">Agente</option>
-        <option value="tecnico">Técnico vistoriador</option>
-        <option value="gestor">Gestor</option>
-      </select>
-    </div>
-    <div class="form-group"><label>Senha Inicial</label><input type="password" id="usuario-senha" placeholder="Mínimo 8 caracteres"></div>
-
-    <!-- Endereço -->
-    <div class="form-group full" style="margin-top: 10px; border-top: 1px solid var(--borda); padding-top: 15px;">
-      <label style="color: var(--laranja);">Endereço Residencial</label>
-    </div>
-    <div class="form-group full"><label>Logradouro (Rua/Avenida)</label><input type="text" id="usuario-logradouro" placeholder="Ex: Rua das Flores" required></div>
-    <div class="form-group"><label>Número</label><input type="text" id="usuario-numero" placeholder="Ex: 123" required></div>
-    <div class="form-group"><label>CEP</label><input type="text" id="usuario-cep" placeholder="00000000" required></div>
-    <div class="form-group full"><label>Bairro</label><select id="usuario-bairro" required></select></div>
-  </div>
-  <div style="text-align:right;">
-    <button class="btn-out" onclick="toggleForm('form-usuario')">Cancelar</button>
-    <button class="btn" onclick="salvarUsuario()">Salvar</button>
-  </div>
-</div>
-          <h3 style="margin-bottom:15px;color:var(--azul);">Cadastrar Usuário</h3>
-              <div class="form-grid">
-      <div class="form-group full"><label>Nome Completo</label><input type="text" required></div>
-      
-      <div class="form-group"><label>CPF</label><input type="text" placeholder="000.000.000-00" required></div>
-      <div class="form-group"><label>Matrícula</label><input type="text" required></div>
-      
-      <div class="form-group"><label>E-mail</label><input type="email" required></div>
-      <div class="form-group"><label>Celular</label><input type="tel" placeholder="(28) 00000-0000" required></div>
-      
-      <div class="form-group"><label>Perfil</label>
-        <select>
-          <option>Agente</option>
-          <option>Técnico vistoriador</option>
-          <option>Gestor</option>
+      <div class="form-group">
+        <label>Perfil</label>
+        <select id="usuario-perfil">
+          <option value="agente">Agente</option>
+          <option value="tecnico">Técnico vistoriador</option>
+          <option value="gestor">Gestor</option>
         </select>
       </div>
-      <div class="form-group"><label>Senha Inicial</label><input type="password" placeholder="Mínimo 8 caracteres"></div>
-      
-      <!-- NOVO: Campos de Endereço (Exigidos pelo Requisito F2 e pelo DDL) -->
+      <div class="form-group"><label>Senha Inicial</label><input type="password" id="usuario-senha" placeholder="Mínimo 8 caracteres"></div>
+
+      <!-- Endereço -->
       <div class="form-group full" style="margin-top: 10px; border-top: 1px solid var(--borda); padding-top: 15px;">
-          <label style="color: var(--laranja);">Endereço Residencial</label>
+        <label style="color: var(--laranja);">Endereço Residencial</label>
       </div>
-      <div class="form-group full"><label>Logradouro (Rua/Avenida)</label><input type="text" placeholder="Ex: Rua das Flores" required></div>
-      <div class="form-group"><label>Número</label><input type="text" placeholder="Ex: 123" required></div>
-      <div class="form-group"><label>CEP</label><input type="text" placeholder="00000000" required></div>
-      <div class="form-group full"><label>Bairro</label><select required><option>Bairro A</option></select></div>
+      <div class="form-group full"><label>Logradouro (Rua/Avenida)</label><input type="text" id="usuario-logradouro" placeholder="Ex: Rua das Flores" required></div>
+      <div class="form-group"><label>Número</label><input type="text" id="usuario-numero" placeholder="Ex: 123" required></div>
+      <div class="form-group"><label>CEP</label><input type="text" id="usuario-cep" placeholder="00000000" required></div>
+      <div class="form-group full"><label>Bairro</label><select id="usuario-bairro" required></select></div>
     </div>
-          <div style="text-align:right;"><button class="btn-out" onclick="toggleForm('form-usuario')">Cancelar</button> <button class="btn" onclick="toggleForm('form-usuario')">Salvar</button></div>
-        </div>
-        <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
+    <div style="text-align:right;">
+      <button class="btn-out" onclick="toggleForm('form-usuario')">Cancelar</button>
+      <button class="btn" onclick="salvarUsuario()">Salvar</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:15px;margin-bottom:20px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.05);">
     <div style="display:flex;gap:15px;align-items:flex-end;">
-        <div class="form-group" style="flex:1;margin:0;">
-            <label>Buscar por nome, matrícula ou e-mail</label>
-            <input type="text" placeholder="Digite para filtrar...">
-        </div>
-        <button class="btn">Buscar</button>
-    </div>
-</div>
-        <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
-          <h3>Usuários</h3>
-          <button class="btn" onclick="toggleForm('form-usuario')">+ Novo usuário</button>
-        </div>
-        
-        <div class="table-container">
-          <table>
-            <thead><tr><th>Nome</th><th>Perfil</th><th>Status</th></tr></thead>
-            <tbody><tr><td>Carlos Andrade</td><td>Agente</td><td><span class="badge b-ativa">Ativo</span></td></tr></tbody>
-          </table>
-        </div>
+      <div class="form-group" style="flex:1;margin:0;">
+        <label>Buscar por nome, matrícula ou e-mail</label>
+        <input type="text" id="busca-usuario" placeholder="Digite para filtrar..." oninput="aplicarFiltroUsuario()">
       </div>
+      <button class="btn-out" onclick="limparFiltroUsuario()">Limpar</button>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;margin-bottom:20px;">
+    <h3>Usuários</h3>
+    <button class="btn" onclick="toggleForm('form-usuario')">+ Novo usuário</button>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead><tr><th>Nome</th><th>Matrícula</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead>
+      <tbody id="tabela-usuarios"></tbody>
+    </table>
+  </div>
+</div>
 
     </div>
   </main>
@@ -839,46 +811,9 @@ async function entrar(){
   carregarTabelaOcorrencias();
   carregarTabelaAbrigos();
   carregarTabelaBairros();
-}
-// ============================================================
-// FILTROS DE OCORRÊNCIAS
-// ============================================================
-function aplicarFiltrosOcorrencia() {
-  const statusFiltro = document.getElementById('filtro-status-ocorrencia')?.value || '';
-  const urgenciaFiltro = document.getElementById('filtro-urgencia-ocorrencia')?.value || '';
-
-  const tbody = document.querySelector('#ocorrencias table tbody');
-  if (!tbody) return;
-
-  const linhas = Array.from(tbody.querySelectorAll('tr'));
-
-  linhas.forEach(tr => {
-    const texto = tr.textContent.toLowerCase();
-
-    let statusLinha = '';
-    if (texto.includes('em atendimento')) statusLinha = 'em_atendimento';
-    else if (texto.includes('encerrada')) statusLinha = 'encerrada';
-    else if (texto.includes('aberta')) statusLinha = 'aberta';
-
-    let urgenciaLinha = '';
-    if (texto.includes('alta')) urgenciaLinha = 'alta';
-    else if (texto.includes('média') || texto.includes('media')) urgenciaLinha = 'media';
-    else if (texto.includes('baixa')) urgenciaLinha = 'baixa';
-
-    const combinaStatus = (statusFiltro === '' || statusLinha === statusFiltro);
-    const combinaUrgencia = (urgenciaFiltro === '' || urgenciaLinha === urgenciaFiltro);
-
-    tr.style.display = (combinaStatus && combinaUrgencia) ? '' : 'none';
-  });
+  carregarTabelaUsuarios();
 }
 
-function limparFiltrosOcorrencia() {
-  const el1 = document.getElementById('filtro-status-ocorrencia');
-  const el2 = document.getElementById('filtro-urgencia-ocorrencia');
-  if (el1) el1.value = '';
-  if (el2) el2.value = '';
-  aplicarFiltrosOcorrencia();
-}
 // ============================================================
 // SALVAR ABRIGO (CREATE)
 // ============================================================
@@ -1357,9 +1292,17 @@ async function salvarArea() {
     return;
   }
 
+    const latitude  = getVal('latitude');
+  const longitude = getVal('longitude');
+
+  if (!latitude || !longitude) {
+    toast('Clique no mapa para marcar a localização da área.', 'aviso');
+    return;
+  }
+
   const resp = await apiFetch('api/areas.php', {
     method: 'POST',
-    body: { codigo, bairro, tipologias, grau, data, orgao, descricao }
+    body: { codigo, bairro, tipologias, grau, data, orgao, descricao, latitude, longitude }
   });
 
   if (!resp.ok) {
@@ -1861,7 +1804,7 @@ function aplicarFiltrosOcorrencia() {
   const statusFiltro = document.getElementById('filtro-status-ocorrencia')?.value || '';
   const urgenciaFiltro = document.getElementById('filtro-urgencia-ocorrencia')?.value || '';
 
-  const tbody = document.querySelector('tabela-abrigos');
+  const tbody = document.querySelector('#ocorrencias table tbody');
   if (!tbody) return;
 
   const linhas = Array.from(tbody.querySelectorAll('tr'));
@@ -1869,13 +1812,11 @@ function aplicarFiltrosOcorrencia() {
   linhas.forEach(tr => {
     const texto = tr.textContent.toLowerCase();
 
-    // Status: verifica pelo texto da 4ª coluna
     let statusLinha = '';
     if (texto.includes('em atendimento')) statusLinha = 'em_atendimento';
     else if (texto.includes('encerrada')) statusLinha = 'encerrada';
     else if (texto.includes('aberta')) statusLinha = 'aberta';
 
-    // Urgência: verifica pelo badge da 3ª coluna
     let urgenciaLinha = '';
     if (texto.includes('alta')) urgenciaLinha = 'alta';
     else if (texto.includes('média') || texto.includes('media')) urgenciaLinha = 'media';
@@ -1917,8 +1858,9 @@ function limparFiltrosOcorrencia() {
         carregarTabelaFamilias();
         carregarTabelaVistorias();
         carregarTabelaOcorrencias();
-             carregarTabelaAbrigos();
+        carregarTabelaAbrigos();
         carregarTabelaBairros();
+        carregarTabelaUsuarios();
     }
   } catch (e) {
     // Sem sessão — mantém a tela de login
@@ -2046,6 +1988,139 @@ function limparFiltroBairro() {
   if (el) el.value = '';
   aplicarFiltroBairro();
 }
+
+// ============================================================
+// SALVAR USUÁRIO (CREATE)
+// ============================================================
+async function salvarUsuario() {
+  const nome       = getVal('usuario-nome');
+  const cpf        = getVal('usuario-cpf');
+  const matricula  = getVal('usuario-matricula');
+  const email      = getVal('usuario-email');
+  const telefone   = getVal('usuario-telefone');
+  const perfil     = getVal('usuario-perfil');
+  const senha      = getVal('usuario-senha');
+  const logradouro = getVal('usuario-logradouro');
+  const numero     = getVal('usuario-numero');
+  const cep        = getVal('usuario-cep');
+  const bairro     = getVal('usuario-bairro');
+
+  if (!nome || !cpf || !matricula || !email || !telefone || !perfil ||
+      !senha || !logradouro || !numero || !cep || !bairro) {
+    toast('Preencha todos os campos.', 'aviso');
+    return;
+  }
+  if (senha.length < 8) {
+    toast('A senha deve ter pelo menos 8 caracteres.', 'aviso');
+    return;
+  }
+
+  const resp = await apiFetch('api/usuarios.php', {
+    method: 'POST',
+    body: { nome, cpf, matricula, email, telefone, perfil, senha,
+            logradouro, numero, cep, bairro }
+  });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao salvar.', 'erro');
+    return;
+  }
+
+  toast('Usuário cadastrado com sucesso!', 'sucesso');
+  limparForm('usuario-');
+  toggleForm('form-usuario');
+  carregarTabelaUsuarios();
+}
+
+// ============================================================
+// EXCLUIR USUÁRIO (DELETE = soft delete)
+// ============================================================
+async function excluirUsuario(id, nome) {
+  if (!confirmar(`Inativar o usuário "${nome}"?`)) return;
+
+  const resp = await apiFetch(`api/usuarios.php?id=${id}`, { method: 'DELETE' });
+
+  if (!resp.ok) {
+    toast(resp.msg || resp.error || 'Falha ao inativar.', 'erro');
+    return;
+  }
+
+  toast('Usuário inativado com sucesso!', 'sucesso');
+  carregarTabelaUsuarios();
+}
+
+// ============================================================
+// CARREGAR TABELA DE USUÁRIOS (READ)
+// ============================================================
+async function carregarTabelaUsuarios() {
+  const resp = await apiFetch('api/usuarios.php');
+  if (!resp.ok) return;
+
+  const tbody = document.getElementById('tabela-usuarios');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+
+  resp.data.forEach(u => {
+    const perfilLabel = {
+      'agente': 'Agente',
+      'tecnico': 'Técnico vistoriador',
+      'gestor': 'Gestor'
+    };
+    const perfisTexto = (u.perfis || []).map(p => perfilLabel[p] || p).join(', ') || '—';
+
+    const statusClasse = u.ativo == 1 ? 'b-ativa' : 'b-alta';
+    const statusLabel  = u.ativo == 1 ? 'Ativo' : 'Inativo';
+
+    const tr = document.createElement('tr');
+
+       const td1 = document.createElement('td'); td1.textContent = u.nome; tr.appendChild(td1);
+    const tdMat = document.createElement('td'); tdMat.textContent = u.matricula || ''; tr.appendChild(tdMat);
+    const td2 = document.createElement('td'); td2.textContent = u.email; tr.appendChild(td2);
+    const td3 = document.createElement('td'); td3.textContent = perfisTexto; tr.appendChild(td3);
+
+    const td4 = document.createElement('td');
+    const badge = document.createElement('span');
+    badge.className = `badge ${statusClasse}`;
+    badge.textContent = statusLabel;
+    td4.appendChild(badge);
+    tr.appendChild(td4);
+
+    const td5 = document.createElement('td');
+    if (Number(u.ativo) === 1) {
+      const btn = document.createElement('button');
+      btn.className = 'btn-out';
+      btn.style.cssText = 'padding:4px 10px;font-size:12px;';
+      btn.textContent = 'Inativar';
+      btn.onclick = function() { excluirUsuario(u.idusuario, u.nome); };
+      td5.appendChild(btn);
+    }
+    tr.appendChild(td5);
+
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+// FILTRO DE USUÁRIOS
+// ============================================================
+function aplicarFiltroUsuario() {
+  const termo = (document.getElementById('busca-usuario')?.value || '').toLowerCase().trim();
+  const tbody = document.getElementById('tabela-usuarios');
+  if (!tbody) return;
+
+  const linhas = Array.from(tbody.querySelectorAll('tr'));
+  linhas.forEach(tr => {
+    const texto = tr.textContent.toLowerCase();
+    tr.style.display = (termo === '' || texto.includes(termo)) ? '' : 'none';
+  });
+}
+
+function limparFiltroUsuario() {
+  const el = document.getElementById('busca-usuario');
+  if (el) el.value = '';
+  aplicarFiltroUsuario();
+}
 </script>
 </body>
-</html>
+</html
