@@ -33,9 +33,11 @@ try {
          WHERE situacao = 'monitorado' AND ativo = 1"
     )->fetchColumn();
 
-    // 4. Vagas em abrigos (soma das capacidades dos ativos)
+    // 4. Vagas em abrigos: capacidade menos as pessoas acolhidas agora (abrigos ativos)
     $vagasAbrigos = (int) $pdo->query(
-        "SELECT COALESCE(SUM(capacidade), 0) FROM abrigo WHERE ativo = 1"
+        "SELECT COALESCE(SUM(GREATEST(a.capacidade - (SELECT COALESCE(SUM(c.qntPessoas), 0) FROM acolhimento c
+                 WHERE c.abrigo_idabrigo = a.idabrigo AND c.dataSaida IS NULL), 0)), 0)
+         FROM abrigo a WHERE a.ativo = 1"
     )->fetchColumn();
 
     // 5. Últimas 5 ocorrências (com bairro)

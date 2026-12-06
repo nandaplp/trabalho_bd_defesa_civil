@@ -5,7 +5,7 @@
  *
  * GET    ?id=X      -> retorna 1 área (com tipologias)
  * GET               -> retorna lista de áreas
- * POST              -> cria nova área (transação: areaRisco + areatipologia)
+ * POST              -> cria nova área (transação: areaRisco + areaTipologia)
  * PUT    ?id=X      -> atualiza área
  * DELETE ?id=X      -> inativa área (soft delete)
  */
@@ -38,7 +38,7 @@ if ($metodo === 'GET') {
         $area = $stmt->fetch();
         if (!$area) jsonErr('Nao encontrado', 'Area de risco nao existe.', 404);
 
-        $stmt2 = $pdo->prepare("SELECT tipologia FROM areatipologia WHERE areaRisco_idareaRisco = ?");
+        $stmt2 = $pdo->prepare("SELECT tipologia FROM areaTipologia WHERE areaRisco_idareaRisco = ?");
         $stmt2->execute([$id]);
         $area['tipologias'] = $stmt2->fetchAll(PDO::FETCH_COLUMN);
 
@@ -49,7 +49,6 @@ if ($metodo === 'GET') {
         "SELECT a.idareaRisco, a.codigo, a.descricao, a.grau,
                 a.dataMapeamento, a.orgaoMapeamento, a.ativo,
                 a.motivoInativacao,
-                a.latitude, a.longitude,
                 b.idbairro, b.nome AS bairro_nome,
                 u.nome AS tecnico_nome
          FROM areaRisco a
@@ -60,7 +59,7 @@ if ($metodo === 'GET') {
     $areas = $stmt->fetchAll();
 
     // Buscar tipologias de todas as áreas
-    $stmtT = $pdo->query("SELECT areaRisco_idareaRisco, tipologia FROM areatipologia");
+    $stmtT = $pdo->query("SELECT areaRisco_idareaRisco, tipologia FROM areaTipologia");
     $mapaTip = [];
     foreach ($stmtT->fetchAll() as $row) {
         $mapaTip[$row['areaRisco_idareaRisco']][] = $row['tipologia'];
@@ -77,10 +76,8 @@ if ($metodo === 'GET') {
 // POST — criar nova área
 // ============================================================
 if ($metodo === 'POST') {
-    $usuario = requireAuth();
-    if (!in_array('tecnico', $usuario['perfis'], true) && !in_array('gestor', $usuario['perfis'], true)) {
-        jsonErr('Acesso negado', 'Apenas tecnicos ou gestores podem cadastrar areas.', 403);
-    }
+    // F5: somente o tecnico vistoriador gerencia areas de risco
+    $usuario = requirePerfil(['tecnico']);
 
     $body = readJsonBody();
 
@@ -96,10 +93,16 @@ if ($metodo === 'POST') {
         jsonErr('Campo obrigatorio', 'Selecione pelo menos um tipo de risco.', 422);
     }
 
-    $grauBD = mapUI2BD('grau', $body['grau']);
+    // Regra: a data do mapeamento não pode ser futura
+    $dataMap = DateTime::createFromFormat('!Y-m-d', (string) $body['data']);
+    if (!$dataMap || $dataMap->format('Y-m-d') !== $body['data']) {
+        jsonErr('Data invalida', 'Informe a data do mapeamento no formato AAAA-MM-DD.', 422);
+    }
+    if ($dataMap > new DateTime('today')) {
+        jsonErr('Data invalida', 'A data do mapeamento nao pode ser futura.', 422);
+    }
 
-    $latitude  = isset($body['latitude'])  && $body['latitude']  !== '' ? (float) $body['latitude']  : null;
-    $longitude = isset($body['longitude']) && $body['longitude'] !== '' ? (float) $body['longitude'] : null;
+    $grauBD = mapUI2BD('grau', $body['grau']);
 
     try {
         $pdo->beginTransaction();
@@ -107,9 +110,8 @@ if ($metodo === 'POST') {
         $stmt = $pdo->prepare(
             "INSERT INTO areaRisco
                 (codigo, descricao, grau, dataMapeamento, orgaoMapeamento,
-                 ativo, bairro_idbairro, tecnico_idtecnico,
-                 latitude, longitude)
-             VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?)"
+                 ativo, bairro_idbairro, tecnico_idtecnico)
+             VALUES (?, ?, ?, ?, ?, 1, ?, ?)"
         );
         $stmt->execute([
             $body['codigo'],
@@ -119,21 +121,42 @@ if ($metodo === 'POST') {
             $body['orgao'],
             (int) $body['bairro'],
             $usuario['idusuario'],
-            $latitude,
-            $longitude,
         ]);
         $novoId = (int) $pdo->lastInsertId();
 
         $stmtT = $pdo->prepare(
-            "INSERT INTO areatipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
+            "INSERT INTO areaTipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
         );
         foreach ($tipologias as $tip) {
             $stmtT->execute([mapUI2BD('tipologia', $tip), $novoId]);
         }
 
+        // Imóveis vinculados à nova área (opcional): só imóveis ativos,
+        // do mesmo bairro da área e que ainda não pertencem a outra área.
+        $imoveis = $body['imoveis'] ?? [];
+        if (!is_array($imoveis)) $imoveis = [];
+        $imoveis = array_values(array_unique(array_map('intval', $imoveis)));
+        if (count($imoveis) > 0) {
+            $stmtV = $pdo->prepare(
+                "UPDATE imovel i
+                 JOIN endereco e ON e.idendereco = i.endereco_idendereco
+                 SET i.areaRisco_idareaRisco = ?
+                 WHERE i.idimovel = ? AND i.ativo = 1
+                   AND i.areaRisco_idareaRisco IS NULL
+                   AND e.bairro_idbairro = ?"
+            );
+            foreach ($imoveis as $idImovel) {
+                $stmtV->execute([$novoId, $idImovel, (int) $body['bairro']]);
+                if ($stmtV->rowCount() !== 1) {
+                    $pdo->rollBack();
+                    jsonErr('Imovel invalido', "O imovel {$idImovel} nao pode ser vinculado (inativo, de outro bairro ou ja ligado a outra area).", 422);
+                }
+            }
+        }
+
         $pdo->commit();
 
-        jsonOk(['idareaRisco' => $novoId], 'Area de risco cadastrada com sucesso.', 201);
+        jsonOk(['idareaRisco' => $novoId, 'imoveis_vinculados' => count($imoveis)], 'Area de risco cadastrada com sucesso.', 201);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         tratarErroPDO($e, 'Cadastrar area');
@@ -144,7 +167,7 @@ if ($metodo === 'POST') {
 // PUT — editar área
 // ============================================================
 if ($metodo === 'PUT') {
-    $usuario = requireAuth();
+    $usuario = requirePerfil(['tecnico']); // F5
     if ($id <= 0) jsonErr('ID invalido', 'Informe ?id=X.', 400);
 
     $body = readJsonBody();
@@ -160,10 +183,16 @@ if ($metodo === 'PUT') {
         jsonErr('Campo obrigatorio', 'Selecione pelo menos um tipo de risco.', 422);
     }
 
-    $grauBD = mapUI2BD('grau', $body['grau']);
+    // Regra: a data do mapeamento não pode ser futura
+    $dataMap = DateTime::createFromFormat('!Y-m-d', (string) $body['data']);
+    if (!$dataMap || $dataMap->format('Y-m-d') !== $body['data']) {
+        jsonErr('Data invalida', 'Informe a data do mapeamento no formato AAAA-MM-DD.', 422);
+    }
+    if ($dataMap > new DateTime('today')) {
+        jsonErr('Data invalida', 'A data do mapeamento nao pode ser futura.', 422);
+    }
 
-    $latitude  = isset($body['latitude'])  && $body['latitude']  !== '' ? (float) $body['latitude']  : null;
-    $longitude = isset($body['longitude']) && $body['longitude'] !== '' ? (float) $body['longitude'] : null;
+    $grauBD = mapUI2BD('grau', $body['grau']);
 
     try {
         $pdo->beginTransaction();
@@ -171,8 +200,7 @@ if ($metodo === 'PUT') {
         $stmt = $pdo->prepare(
             "UPDATE areaRisco SET
                 codigo = ?, descricao = ?, grau = ?, dataMapeamento = ?,
-                orgaoMapeamento = ?, bairro_idbairro = ?,
-                latitude = ?, longitude = ?
+                orgaoMapeamento = ?, bairro_idbairro = ?
              WHERE idareaRisco = ?"
         );
         $stmt->execute([
@@ -182,15 +210,13 @@ if ($metodo === 'PUT') {
             $body['data'],
             $body['orgao'],
             (int) $body['bairro'],
-            $latitude,
-            $longitude,
             $id,
         ]);
 
-        $pdo->prepare("DELETE FROM areatipologia WHERE areaRisco_idareaRisco = ?")->execute([$id]);
+        $pdo->prepare("DELETE FROM areaTipologia WHERE areaRisco_idareaRisco = ?")->execute([$id]);
 
         $stmtT = $pdo->prepare(
-            "INSERT INTO areatipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
+            "INSERT INTO areaTipologia (tipologia, areaRisco_idareaRisco) VALUES (?, ?)"
         );
         foreach ($tipologias as $tip) {
             $stmtT->execute([mapUI2BD('tipologia', $tip), $id]);
@@ -208,7 +234,7 @@ if ($metodo === 'PUT') {
 // DELETE — inativar área (soft delete)
 // ============================================================
 if ($metodo === 'DELETE') {
-    $usuario = requireAuth();
+    $usuario = requirePerfil(['tecnico']); // F5
     if ($id <= 0) jsonErr('ID invalido', 'Informe ?id=X.', 400);
 
     $body = readJsonBody();
@@ -228,4 +254,11 @@ if ($metodo === 'DELETE') {
     }
 }
 
+// ============================================================
+// PATCH — reativar área (mesma regra de quem inativa: técnico, F5)
+// ============================================================
+if ($metodo === 'PATCH') {
+    requirePerfil(['tecnico']);
+    reativarRegistro($pdo, 'areaRisco', 'idareaRisco', $id, 'Area de risco', ', motivoInativacao = NULL');
+}
 jsonErr('Metodo nao suportado', "Metodo {$metodo} nao permitido.", 405);

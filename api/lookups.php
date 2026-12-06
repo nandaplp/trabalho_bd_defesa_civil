@@ -12,6 +12,8 @@ try {
     jsonErr('Conexao', 'Falha ao conectar.', 500);
 }
 
+requireAuth();
+
 $tipo = $_GET['tipo'] ?? '';
 $resultado = [];
 
@@ -36,7 +38,7 @@ if ($tipo === '' || $tipo === 'areas') {
 
 if ($tipo === '' || $tipo === 'imoveis') {
     $stmt = $pdo->query(
-        "SELECT i.idimovel, i.situacao, i.ativo,
+        "SELECT i.idimovel, i.situacao, i.ativo, i.areaRisco_idareaRisco,
                 e.idendereco, e.logradouro, e.numero, e.complemento,
                 b.idbairro, b.nome AS bairro_nome
          FROM imovel i
@@ -49,7 +51,7 @@ if ($tipo === '' || $tipo === 'imoveis') {
 
 if ($tipo === '' || $tipo === 'tecnicos') {
     $stmt = $pdo->query(
-        "SELECT u.idusuario, u.nome, u.email
+        "SELECT u.idusuario, u.nome
          FROM usuario u
          JOIN tecnico t ON t.idtecnico = u.idusuario
          WHERE u.ativo = 1 ORDER BY u.nome ASC"
@@ -59,7 +61,7 @@ if ($tipo === '' || $tipo === 'tecnicos') {
 
 if ($tipo === '' || $tipo === 'gestores') {
     $stmt = $pdo->query(
-        "SELECT u.idusuario, u.nome, u.email
+        "SELECT u.idusuario, u.nome
          FROM usuario u
          JOIN gestor g ON g.idgestor = u.idusuario
          WHERE u.ativo = 1 ORDER BY u.nome ASC"
@@ -69,7 +71,7 @@ if ($tipo === '' || $tipo === 'gestores') {
 
 if ($tipo === '' || $tipo === 'agentes') {
     $stmt = $pdo->query(
-        "SELECT u.idusuario, u.nome, u.email
+        "SELECT u.idusuario, u.nome
          FROM usuario u
          JOIN agente a ON a.idagente = u.idusuario
          WHERE u.ativo = 1 ORDER BY u.nome ASC"
@@ -106,4 +108,4 @@ if ($tipo === '' || $tipo === 'sinais') {
     ];
 }
 
-jsonOk($resultado, 'Lookups carregados.');
+jsonOk($resultado, 'Lookups carregados.');

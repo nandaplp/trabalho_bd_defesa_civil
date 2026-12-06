@@ -36,7 +36,10 @@ if ($metodo === 'GET') {
 
     $stmt = $pdo->query(
         "SELECT b.idbairro, b.nome, b.distrito, b.zona,
-                c.nome AS cidade_nome, c.UF
+                c.nome AS cidade_nome, c.UF,
+                (SELECT COUNT(*) FROM endereco e WHERE e.bairro_idbairro = b.idbairro)
+              + (SELECT COUNT(*) FROM areaRisco a WHERE a.bairro_idbairro = b.idbairro)
+              + (SELECT COUNT(*) FROM ocorrencia o WHERE o.bairro_idbairro = b.idbairro) AS vinculos
          FROM bairro b
          JOIN cidade c ON b.cidade_idcidade = c.idcidade
          ORDER BY b.nome ASC"
@@ -48,7 +51,7 @@ if ($metodo === 'GET') {
 // POST
 // ============================================================
 if ($metodo === 'POST') {
-    requireAuth();
+    requirePerfil(['gestor']); // F4: somente o gestor gerencia bairros
 
     $body = readJsonBody();
 
@@ -76,31 +79,21 @@ if ($metodo === 'POST') {
 }
 
 // ============================================================
-// DELETE — só se não houver dependentes
+// PUT — alterar bairro (F4: gestor)
 // ============================================================
-if ($metodo === 'DELETE') {
-    requireAuth();
+if ($metodo === 'PUT') {
+    requirePerfil(['gestor']);
     if ($id <= 0) jsonErr('ID invalido', 'Informe ?id=X.', 400);
-
+    $body = readJsonBody();
+    exigirCampo($body, 'nome', 'Nome');
+    exigirCampo($body, 'distrito', 'Distrito');
+    exigirCampo($body, 'zona', 'Zona');
     try {
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM endereco WHERE bairro_idbairro = ?");
-        $stmt->execute([$id]);
-        $qtdEnderecos = (int) $stmt->fetchColumn();
-
-        if ($qtdEnderecos > 0) {
-            jsonErr('Bairro em uso', "Nao e possivel excluir: {$qtdEnderecos} endereco(s) usam este bairro.", 409);
-        }
-
-        $stmt = $pdo->prepare("DELETE FROM bairro WHERE idbairro = ?");
-        $stmt->execute([$id]);
-
-        if ($stmt->rowCount() === 0) {
-            jsonErr('Nao encontrado', 'Bairro nao existe.', 404);
-        }
-        jsonOk(null, 'Bairro excluido com sucesso.');
+        $st = $pdo->prepare("UPDATE bairro SET nome = ?, distrito = ?, zona = ? WHERE idbairro = ?");
+        $st->execute([trim($body['nome']), trim($body['distrito']), mapUI2BD('zona', $body['zona']), $id]);
+        jsonOk(null, 'Bairro atualizado com sucesso.');
     } catch (PDOException $e) {
-        tratarErroPDO($e, 'Excluir bairro');
+        tratarErroPDO($e, 'Alterar bairro');
     }
 }
-
 jsonErr('Metodo nao suportado', "Metodo {$metodo} nao permitido.", 405);

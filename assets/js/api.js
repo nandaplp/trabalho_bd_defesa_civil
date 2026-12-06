@@ -18,6 +18,14 @@ async function apiFetch(url, options = {}) {
   try {
     const resp = await fetch(url, config);
     const json = await resp.json();
+    // NF 01.3 / F1: sessão expirada ou usuário inativado -> volta para o login
+    if (resp.status === 401 && window.USUARIO_LOGADO && !url.includes('auth.php')) {
+      window.USUARIO_LOGADO = null;
+      document.body.classList.remove('logado', 'logado-gestor');
+      const login = document.getElementById('login');
+      if (login) login.style.display = 'flex';
+      toast(json.msg || 'Sua sessão expirou. Entre novamente.', 'aviso', 6000);
+    }
     return json;
   } catch (err) {
     console.error('Erro de rede:', err);
@@ -34,7 +42,7 @@ function toast(msg, tipo = 'info', duracao = 3500) {
     el = document.createElement('div');
     el.id = 'toast-global';
     el.style.cssText = `
-      position: fixed; top: 20px; right: 20px; z-index: 99999;
+      position: fixed; top: 78px; right: 24px; z-index: 100001;
       padding: 14px 20px; border-radius: 6px; font-weight: 600;
       font-size: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
       color: #fff; max-width: 400px; transition: opacity 0.3s;
@@ -76,7 +84,7 @@ function getMultiSelect(id) {
 function limparForm(prefixo) {
   document.querySelectorAll(`[id^="${prefixo}"]`).forEach(el => {
     if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.value = '';
-    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    if (el.tagName === 'SELECT') el.selectedIndex = el.multiple ? -1 : 0; // lista múltipla: nada marcado
   });
 }
 

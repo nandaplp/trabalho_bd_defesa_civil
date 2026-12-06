@@ -23,8 +23,20 @@ try {
 // ============================================================
 // GET — listar ou buscar 1 família
 // ============================================================
+/**
+ * NF 03.1: CPF e telefone do responsavel so sao visiveis para agente e gestor.
+ */
+function protegerDadosFamilia(array $f, array $usuario): array
+{
+    if (!temPerfil($usuario, ['agente', 'gestor'])) {
+        $f['CPFresponsavel'] = null;
+        $f['telefone']       = null;
+    }
+    return $f;
+}
+
 if ($metodo === 'GET') {
-    requireAuth();
+    $usuario = requireAuth();
 
     if ($id > 0) {
         $stmt = $pdo->prepare(
@@ -39,7 +51,7 @@ if ($metodo === 'GET') {
         $stmt->execute([$id]);
         $familia = $stmt->fetch();
         if (!$familia) jsonErr('Nao encontrado', 'Familia nao existe.', 404);
-        jsonOk($familia, 'Familia encontrada.');
+        jsonOk(protegerDadosFamilia($familia, $usuario), 'Familia encontrada.');
     }
 
     $stmt = $pdo->query(
@@ -53,14 +65,16 @@ if ($metodo === 'GET') {
          JOIN bairro b   ON e.bairro_idbairro = b.idbairro
          ORDER BY f.nomeResponsavel ASC"
     );
-    jsonOk($stmt->fetchAll(), 'Lista de familias.');
+    $familias = array_map(fn($f) => protegerDadosFamilia($f, $usuario), $stmt->fetchAll());
+    jsonOk($familias, 'Lista de familias.');
 }
 
 // ============================================================
 // POST — criar família
 // ============================================================
 if ($metodo === 'POST') {
-    $usuario = requireAuth();
+    // F3: somente o agente cadastra familias
+    $usuario = requirePerfil(['agente']);
 
     $body = readJsonBody();
 
@@ -73,6 +87,12 @@ if ($metodo === 'POST') {
 
     validarEmail($body['email']);
     $cpfLimpo = validarCPF($body['cpf']);
+    validarTelefone($body['telefone']);
+    validarDataNaoFutura((string) $body['dataNascimento'], 'Data de nascimento');
+    // F3: o mesmo responsável não pode estar em duas famílias ativas
+    $stDup = $pdo->prepare("SELECT COUNT(*) FROM familia WHERE CPFresponsavel = ? AND ativo = 1 AND idfamilia <> ?");
+    $stDup->execute([$cpfLimpo, $id]);
+    if ((int) $stDup->fetchColumn() > 0) jsonErr('CPF em uso', 'CPF: este responsavel ja esta em outra familia ativa.', 409);
 
     try {
         $stmt = $pdo->prepare(
@@ -101,7 +121,7 @@ if ($metodo === 'POST') {
 // DELETE — inativar família
 // ============================================================
 if ($metodo === 'DELETE') {
-    requireAuth();
+    requirePerfil(['agente']); // F3
     if ($id <= 0) jsonErr('ID invalido', 'Informe ?id=X.', 400);
 
     try {
@@ -116,4 +136,42 @@ if ($metodo === 'DELETE') {
     }
 }
 
+// ============================================================
+// PATCH — reativar família (mesma regra de quem inativa: agente, F3)
+// ============================================================
+if ($metodo === 'PATCH') {
+    requirePerfil(['agente']);
+    $st = $pdo->prepare("SELECT CPFresponsavel FROM familia WHERE idfamilia = ?");
+    $st->execute([$id]);
+    $cpfLimpo = (string) $st->fetchColumn();
+    // F3: o mesmo responsável não pode estar em duas famílias ativas
+    $stDup = $pdo->prepare("SELECT COUNT(*) FROM familia WHERE CPFresponsavel = ? AND ativo = 1 AND idfamilia <> ?");
+    $stDup->execute([$cpfLimpo, $id]);
+    if ((int) $stDup->fetchColumn() > 0) jsonErr('CPF em uso', 'CPF: este responsavel ja esta em outra familia ativa.', 409);
+    reativarRegistro($pdo, 'familia', 'idfamilia', $id, 'Familia');
+}
+// ============================================================
+// PUT — alterar família (F3: agente)
+// ============================================================
+if ($metodo === 'PUT') {
+    requirePerfil(['agente']);
+    if ($id <= 0) jsonErr('ID invalido', 'Informe ?id=X.', 400);
+    $body = readJsonBody();
+    foreach (['imovel' => 'Imovel', 'nome' => 'Nome do responsavel', 'cpf' => 'CPF', 'dataNascimento' => 'Data de nascimento', 'telefone' => 'Telefone', 'email' => 'E-mail'] as $c => $r) exigirCampo($body, $c, $r);
+    validarEmail($body['email']);
+    $cpfLimpo = validarCPF($body['cpf']);
+    validarTelefone($body['telefone']);
+    validarDataNaoFutura((string) $body['dataNascimento'], 'Data de nascimento');
+    // F3: o mesmo responsável não pode estar em duas famílias ativas
+    $stDup = $pdo->prepare("SELECT COUNT(*) FROM familia WHERE CPFresponsavel = ? AND ativo = 1 AND idfamilia <> ?");
+    $stDup->execute([$cpfLimpo, $id]);
+    if ((int) $stDup->fetchColumn() > 0) jsonErr('CPF em uso', 'CPF: este responsavel ja esta em outra familia ativa.', 409);
+    try {
+        $st = $pdo->prepare("UPDATE familia SET imovel_idimovel = ?, nomeResponsavel = ?, CPFresponsavel = ?, dataNascimento = ?, telefone = ?, email = ? WHERE idfamilia = ?");
+        $st->execute([(int) $body['imovel'], $body['nome'], $cpfLimpo, $body['dataNascimento'], $body['telefone'], $body['email'], $id]);
+        jsonOk(null, 'Familia atualizada com sucesso.');
+    } catch (PDOException $e) {
+        tratarErroPDO($e, 'Alterar familia');
+    }
+}
 jsonErr('Metodo nao suportado', "Metodo {$metodo} nao permitido.", 405);

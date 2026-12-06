@@ -1,0 +1,92 @@
+{
+  "fonte": "OpenStreetMap / Nominatim (consulta feita em 2026-12-05)",
+  "observacao": "Coordenadas aproximadas por bairro; quando o bairro nao esta aqui, usa-se o distrito. Para atualizar, rode a consulta de novo e edite este arquivo.",
+  "centro": {
+    "lat": -20.7636,
+    "lng": -41.5316
+  },
+  "distritos": {
+    "Anutiba": {
+      "lat": -20.611891,
+      "lng": -41.452996
+    },
+    "Araraí": {
+      "lat": -20.593031,
+      "lng": -41.557018
+    },
+    "Café": {
+      "lat": -20.870197,
+      "lng": -41.571564
+    },
+    "Celina": {
+      "lat": -20.767232,
+      "lng": -41.593199
+    },
+    "Rive": {
+      "lat": -20.758447,
+      "lng": -41.458704
+    },
+    "Santa Angélica": {
+      "lat": -20.691814,
+      "lng": -41.454898
+    },
+    "São João do Norte": {
+      "lat": -20.677239,
+      "lng": -41.510483
+    },
+    "Sede": {
+      "lat": -20.7636,
+      "lng": -41.5316
+    }
+  },
+  "bairros": {
+    "Córrego Boa Sorte": {
+      "lat": -20.848509,
+      "lng": -41.592922
+    },
+    "Córrego Jacutinga": {
+      "lat": -20.752139,
+      "lng": -41.582544
+    },
+    "Córrego Água Limpa": {
+      "lat": -20.806176,
+      "lng": -41.541932
+    },
+    "Boa Vista": {
+      "lat": -20.595746,
+      "lng": -41.589111
+    },
+    "Centro": {
+      "lat": -20.761459,
+      "lng": -41.533026
+    },
+    "Charqueada": {
+      "lat": -20.766409,
+      "lng": -41.542518
+    },
+    "Clério Moulin": {
+      "lat": -20.769068,
+      "lng": -41.54656
+    },
+    "Guararema": {
+      "lat": -20.756909,
+      "lng": -41.541238
+    },
+    "Pavuna": {
+      "lat": -20.761931,
+      "lng": -41.524154
+    },
+    "Santa Clara": {
+      "lat": -20.876122,
+      "lng": -41.582841
+    },
+    "Vila Alta": {
+      "lat": -20.751732,
+      "lng": -41.531824
+    },
+    "Vila do Sul": {
+      "lat": -20.77586,
+      "lng": -41.534049
+    }
+  }
+}
